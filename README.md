@@ -117,7 +117,9 @@ One `scheduleStep` function drives both live playback and offline rendering so e
 
 ## /roadies
 
-`public/roadies/` is a separate static page, the Roadies Fantasy scoreboard, served at `/roadies` beside the studio (its own Vercel rewrite; the service worker leaves it alone). The scorer's latest save ships as `public/roadies/state.json` with a `bakedAt` timestamp: a visitor, or a browser whose copy is older, adopts it on load, and edits made on the page keep saving to that browser. To publish new scores, press **Export** on the scoreboard and replace `state.json` with the download (add `bakedAt` as the current time in milliseconds), then push.
+`public/roadies/` is a separate static page, the Roadies Fantasy scoreboard, served at `/roadies` beside the studio (its own Vercel rewrite; the service worker leaves it alone). The scores are shared: `api/roadies.ts` keeps one copy in a private Vercel Blob (`roadies/state.json`) and every open page polls it, so a change shows up for everyone within a few seconds.
+
+One scorer account can change it. **Sign in to score** on the page asks for the username and password held in the `ROADIES_USER` and `ROADIES_PASSWORD` environment variables (set with `vercel env add`); the sign-in lasts a year on that device, and changing the password signs every device out. Anyone else sees a read-only board. Writes carry the revision they were based on, so two scorers editing at once get a reload instead of a lost change. `public/roadies/state.json` (refreshed with `npm run roadies` from an Export) is only the fallback shown while the server is empty or unreachable.
 
 ## Tests
 

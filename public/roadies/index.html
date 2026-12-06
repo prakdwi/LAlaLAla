@@ -627,6 +627,85 @@
       .pop {
         animation: pop 0.3s ease;
       }
+      body.viewer .editor-only,
+      body.editor .viewer-only {
+        display: none;
+      }
+      body.viewer .ctr .m,
+      body.viewer .abtn {
+        visibility: hidden;
+      }
+      body.viewer .ctr .v {
+        cursor: default;
+      }
+      body.viewer select.gang {
+        pointer-events: none;
+      }
+      .saved.live::before {
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .saved.off::before {
+        background: var(--muted);
+        box-shadow: none;
+      }
+      dialog#login {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+        width: min(360px, 92vw);
+      }
+      dialog#login::backdrop {
+        background: rgba(0, 0, 0, 0.6);
+      }
+      dialog#login h3 {
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: 28px;
+        letter-spacing: 1px;
+        margin: 0 0 4px;
+      }
+      dialog#login p {
+        color: var(--muted);
+        margin: 0 0 14px;
+        font-size: 13px;
+      }
+      dialog#login label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      dialog#login input {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        padding: 9px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--bg2);
+        color: var(--text);
+        font: inherit;
+        font-size: 15px;
+      }
+      dialog#login .row {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 6px;
+      }
+      dialog#login .primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #000;
+      }
+      dialog#login .err {
+        color: var(--bad);
+        font-size: 12px;
+        min-height: 16px;
+        margin-top: 8px;
+      }
     </style>
   </head>
   <body>
@@ -637,12 +716,29 @@
           <div class="sub">Live scoreboard <span class="saved" id="saved">Auto-saved</span></div>
         </div>
         <div class="toolbar">
-          <button class="btn" id="undo">↶ Undo</button>
+          <button class="btn editor-only" id="undo">↶ Undo</button>
           <button class="btn" id="export">⬇ Export backup</button>
-          <label class="btn">⬆ Import<input type="file" id="import" accept="application/json" hidden /></label>
-          <button class="btn danger" id="reset">Reset</button>
+          <label class="btn editor-only"
+            >⬆ Import<input type="file" id="import" accept="application/json" hidden
+          /></label>
+          <button class="btn danger editor-only" id="reset">Reset</button>
+          <button class="btn viewer-only" id="signin">🔐 Sign in to score</button>
+          <button class="btn editor-only" id="signout">Sign out</button>
         </div>
       </header>
+      <dialog id="login">
+        <form method="dialog" id="loginForm">
+          <h3>Scorer sign in</h3>
+          <p>One account updates the scoreboard for everyone.</p>
+          <label>Username<input name="user" autocomplete="username" required autocapitalize="none" /></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+          <div class="row">
+            <button type="button" class="btn" id="loginCancel">Cancel</button
+            ><button class="btn primary" id="loginGo">Sign in</button>
+          </div>
+          <div class="err" id="loginErr"></div>
+        </form>
+      </dialog>
 
       <section class="board" id="board"></section>
       <nav class="tabs" id="tabs"></nav>
@@ -815,8 +911,116 @@
       }
 
       let state = load(KEY, null) || fresh()
-      // The published scoreboard ships the scorer's latest save as /roadies/state.json. A visitor
-      // (or a browser whose copy is older than that file) adopts it; edits made here still save locally.
+      // ---------- shared live state ----------
+      // The scoreboard lives on the server (/api/roadies). Everyone reads it; only the signed-in
+      // scorer writes it. `rev` is the server revision this browser last saw.
+      const API = '/api/roadies'
+      const AUTH_KEY = 'roadies-fantasy-auth'
+      const REV_KEY = 'roadies-fantasy-rev'
+      let auth = load(AUTH_KEY, null)
+      let rev = load(REV_KEY, 0)
+      let dirty = false
+      let pushing = false
+      let online = null
+      const isEditor = () => Boolean(auth && auth.token && auth.exp > Date.now())
+      function setMode() {
+        document.body.classList.toggle('editor', isEditor())
+        document.body.classList.toggle('viewer', !isEditor())
+      }
+      function status(text, kind) {
+        const el = document.getElementById('saved')
+        if (!el) return
+        el.textContent = text
+        el.classList.toggle('live', kind === 'live')
+        el.classList.toggle('off', kind === 'off')
+      }
+      function adoptServer(data) {
+        state = migrate(data.state)
+        state.log = state.log || []
+        rev = data.rev
+        store(REV_KEY, rev)
+        undoStack = []
+        store(KEY, state)
+        store(UNDO_KEY, undoStack)
+        render()
+      }
+      async function pullRemote() {
+        if (dirty) return pushRemote()
+        try {
+          const res = await fetch(API, { cache: 'no-store' })
+          if (!res.ok) throw new Error(res.status)
+          const data = await res.json()
+          online = true
+          if (data.state && data.rev > rev) adoptServer(data)
+          else if (!data.state && !rev) await adoptPublished()
+          status(isEditor() ? 'Live · you are scoring' : 'Live', 'live')
+        } catch {
+          if (online === null) await adoptPublished()
+          online = false
+          status('Offline · showing last copy', 'off')
+        }
+      }
+      async function pushRemote() {
+        if (!isEditor() || pushing) return
+        pushing = true
+        status('Saving…', 'live')
+        try {
+          const res = await fetch(API, {
+            method: 'PUT',
+            headers: { 'content-type': 'application/json', authorization: 'Bearer ' + auth.token },
+            body: JSON.stringify({ rev, state }),
+          })
+          if (res.status === 409) {
+            adoptServer(await res.json())
+            dirty = false
+            toast('The scoreboard changed elsewhere. Reloaded it; please redo that change.')
+            return
+          }
+          if (res.status === 401) {
+            signOut()
+            toast('Your sign-in expired. Sign in again to keep scoring.')
+            return
+          }
+          if (!res.ok) throw new Error(res.status)
+          const data = await res.json()
+          rev = data.rev
+          store(REV_KEY, rev)
+          dirty = false
+          online = true
+          status('Live · saved for everyone', 'live')
+        } catch {
+          dirty = true
+          online = false
+          status('Offline · will retry', 'off')
+        } finally {
+          pushing = false
+          if (dirty && online) pushRemote()
+        }
+      }
+      function signOut() {
+        auth = null
+        try {
+          localStorage.removeItem(AUTH_KEY)
+        } catch {}
+        setMode()
+        render()
+        status(online ? 'Live' : 'Offline · showing last copy', online ? 'live' : 'off')
+      }
+      async function signIn(user, password) {
+        const res = await fetch(API + '?action=login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ user, password }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || 'Could not sign in.')
+        auth = data
+        store(AUTH_KEY, auth)
+        setMode()
+        render()
+        status('Live · you are scoring', 'live')
+      }
+      // Fallback while the server is empty or unreachable: the baked /roadies/state.json.
       const PUBLISHED = '/roadies/state.json'
       async function adoptPublished() {
         try {
@@ -869,6 +1073,8 @@
         }
         save()
         render()
+        dirty = true
+        pushRemote()
       }
 
       // ---------- helpers ----------
@@ -1002,7 +1208,12 @@
       ).join('')
 
       // ---------- actions ----------
+      const viewerTap = () => {
+        toast('Sign in to score')
+        return true
+      }
       document.addEventListener('click', e => {
+        if (!isEditor() && e.target.closest('button[data-act]')) return viewerTap()
         const tabEl = e.target.closest('[data-tab]')
         if (tabEl) {
           tab = tabEl.dataset.tab
@@ -1081,6 +1292,7 @@
       }
 
       document.addEventListener('change', e => {
+        if (!isEditor() && e.target.closest('select.gang')) return viewerTap()
         const s = e.target.closest('select.gang')
         if (!s) return
         const [t, p] = findP(s.dataset.gang)
@@ -1095,6 +1307,7 @@
       })
 
       document.addEventListener('dblclick', e => {
+        if (!isEditor()) return
         const n = e.target.closest('.pname')
         if (!n) return
         const [t, p] = findP(n.dataset.p)
@@ -1116,6 +1329,8 @@
         state = migrate(JSON.parse(undoStack.pop()))
         save()
         render()
+        dirty = true
+        pushRemote()
         toast('Undone')
       }
       document.getElementById('undo').onclick = undo
@@ -1173,9 +1388,45 @@
         }
       })
 
+      const loginDialog = document.getElementById('login')
+      document.getElementById('signin').onclick = () => {
+        document.getElementById('loginErr').textContent = ''
+        loginDialog.showModal()
+        loginDialog.querySelector('[name=user]').focus()
+      }
+      document.getElementById('loginCancel').onclick = () => loginDialog.close()
+      document.getElementById('signout').onclick = () => {
+        signOut()
+        toast('Signed out')
+      }
+      document.getElementById('loginForm').onsubmit = async e => {
+        e.preventDefault()
+        const form = e.target
+        const go = document.getElementById('loginGo')
+        go.disabled = true
+        try {
+          await signIn(form.user.value.trim(), form.password.value)
+          loginDialog.close()
+          form.reset()
+          toast('Signed in. Every change now shows for everyone.')
+          if (dirty) pushRemote()
+        } catch (err) {
+          document.getElementById('loginErr').textContent = err.message
+        } finally {
+          go.disabled = false
+        }
+      }
+
+      setMode()
       save()
       render()
-      adoptPublished()
+      pullRemote()
+      setInterval(() => {
+        if (document.visibilityState === 'visible') pullRemote()
+      }, 8000)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') pullRemote()
+      })
     </script>
   </body>
 </html>
