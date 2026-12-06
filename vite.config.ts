@@ -25,7 +25,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // the Roadies scoreboard under /roadies is its own page: never serve the studio there
+        globIgnores: ['roadies/**'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/roadies/],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

@@ -13,7 +13,8 @@
     "backend": "concurrently -n typecheck,unit -c cyan,magenta \"tsc -b --watch --preserveWatchOutput\" \"vitest --watch src\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\"",
-    "check": "npm run lint && npm run format:check && npm test && npm run build"
+    "check": "npm run lint && npm run format:check && npm test && npm run build",
+    "roadies": "node scripts/publish-roadies.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

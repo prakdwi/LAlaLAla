@@ -115,6 +115,10 @@ tests/         Chromium Web Audio and UI integration tests
 
 One `scheduleStep` function drives both live playback and offline rendering so exports match what you hear. Clip positions are in beats; steps are sixteenths. History stores Immer patches, bounded to 100 commands, and edits persist 500 ms after they stop.
 
+## /roadies
+
+`public/roadies/` is a separate static page, the Roadies Fantasy scoreboard, served at `/roadies` beside the studio (its own Vercel rewrite; the service worker leaves it alone). The scorer's latest save ships as `public/roadies/state.json` with a `bakedAt` timestamp: a visitor, or a browser whose copy is older, adopts it on load, and edits made on the page keep saving to that browser. To publish new scores, press **Export** on the scoreboard and replace `state.json` with the download (add `bakedAt` as the current time in milliseconds), then push.
+
 ## Tests
 
 ```sh

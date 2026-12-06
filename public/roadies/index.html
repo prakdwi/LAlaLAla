@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Roadies Fantasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0b0b0d;
+        --bg2: #131317;
+        --card: #17171c;
+        --card2: #1d1d23;
+        --line: #2a2a33;
+        --text: #f1f1f3;
+        --muted: #8b8b97;
+        --dim: #5c5c66;
+        --accent: #ff5a1f;
+        --good: #22c55e;
+        --bad: #ef4444;
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background:
+          radial-gradient(1200px 600px at 10% -10%, rgba(255, 90, 31, 0.12), transparent 60%),
+          radial-gradient(900px 500px at 110% 0%, rgba(34, 211, 238, 0.07), transparent 60%), var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        font-size: 14px;
+        min-height: 100vh;
+        padding: 24px clamp(16px, 3vw, 40px) 60px;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      .wrap {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      /* header */
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      h1 {
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: clamp(40px, 6vw, 64px);
+        letter-spacing: 2px;
+        line-height: 0.9;
+        margin: 0;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .sub {
+        color: var(--muted);
+        margin-top: 6px;
+        font-size: 13px;
+      }
+      .saved {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 8px;
+        color: var(--good);
+      }
+      .saved::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--good);
+        box-shadow: 0 0 8px var(--good);
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.15s;
+      }
+      .btn:hover {
+        border-color: #44444f;
+        background: var(--card2);
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .btn.danger:hover {
+        border-color: var(--bad);
+        color: #fca5a5;
+      }
+
+      /* leaderboard */
+      .board {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .tcard {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(160deg, var(--card2), var(--card));
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .tcard:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--c) 50%, var(--line));
+      }
+      .tcard::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 5px;
+        background: var(--c);
+      }
+      .tcard::after {
+        content: '';
+        position: absolute;
+        right: -60px;
+        top: -60px;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: var(--c);
+        opacity: 0.08;
+      }
+      .tcard .rank {
+        font-family: 'Bebas Neue';
+        font-size: 15px;
+        letter-spacing: 1.5px;
+        color: var(--muted);
+      }
+      .tcard.first .rank {
+        color: #fbbf24;
+      }
+      .tcard .tname {
+        font-family: 'Bebas Neue';
+        font-size: 34px;
+        letter-spacing: 1px;
+        line-height: 1;
+        margin: 4px 0 10px;
+        color: var(--c);
+      }
+      .tcard .pts {
+        font-family: 'Bebas Neue';
+        font-size: 58px;
+        line-height: 0.85;
+      }
+      .tcard .pts small {
+        font-size: 18px;
+        color: var(--muted);
+        margin-left: 4px;
+        letter-spacing: 1px;
+      }
+      .tcard .meta {
+        display: flex;
+        gap: 14px;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+      .tcard .meta b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      /* tabs */
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .tab {
+        background: transparent;
+        border: 1px solid var(--line);
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .tab.on {
+        background: var(--text);
+        color: #000;
+        border-color: var(--text);
+      }
+      .tab .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        background: var(--c);
+      }
+
+      /* team panel */
+      .team {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-bottom: 18px;
+        overflow: hidden;
+      }
+      .thead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%);
+      }
+      .thead h2 {
+        font-family: 'Bebas Neue';
+        font-size: 28px;
+        letter-spacing: 1px;
+        margin: 0;
+        color: var(--c);
+      }
+      .thead .info {
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .thead .info b {
+        color: var(--text);
+      }
+      .thead .total {
+        font-family: 'Bebas Neue';
+        font-size: 34px;
+        line-height: 1;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 1080px;
+      }
+      th,
+      td {
+        padding: 8px 6px;
+        text-align: center;
+        border-bottom: 1px solid #202027;
+        white-space: nowrap;
+      }
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+        font-weight: 600;
+        padding-top: 12px;
+        padding-bottom: 10px;
+        background: var(--bg2);
+        position: sticky;
+        top: 0;
+      }
+      th .p {
+        display: block;
+        font-family: 'Bebas Neue';
+        font-size: 16px;
+        letter-spacing: 0.5px;
+        color: var(--good);
+        margin-top: 2px;
+      }
+      th .p.neg {
+        color: var(--bad);
+      }
+      th.l,
+      td.l {
+        text-align: left;
+      }
+      td.num {
+        color: var(--dim);
+        width: 34px;
+        font-variant-numeric: tabular-nums;
+      }
+      td.name {
+        min-width: 190px;
+      }
+      .pname {
+        font-weight: 600;
+        font-size: 14px;
+        cursor: text;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      .tag.sub {
+        background: #2a2a33;
+        color: #b3b3bd;
+      }
+      .tag.in {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+      }
+      .tag.out {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+      }
+      tr.subsep td {
+        border-top: 2px dashed #2f2f39;
+      }
+      tr.out .pname {
+        text-decoration: line-through;
+        color: var(--muted);
+      }
+      tr.out td:not(.act),
+      tr.bench td:not(.act):not(.name):not(.num) {
+        opacity: 0.45;
+      }
+      tr.bench .pname {
+        color: #b3b3bd;
+      }
+      .gang {
+        appearance: none;
+        -webkit-appearance: none;
+        display: block;
+        margin-top: 5px;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        max-width: max-content;
+      }
+      .gang.og {
+        background: rgba(212, 175, 55, 0.14);
+        color: #e9c96a;
+        border-color: rgba(212, 175, 55, 0.35);
+      }
+      .gang.newg {
+        background: rgba(16, 185, 129, 0.12);
+        color: #5eead4;
+        border-color: rgba(16, 185, 129, 0.35);
+      }
+      .gang.none {
+        background: transparent;
+        color: var(--dim);
+        border: 1px dashed #3a3a44;
+      }
+      .gang:hover {
+        filter: brightness(1.2);
+      }
+      .gang option,
+      .gang optgroup {
+        background: #17171c;
+        color: #f1f1f3;
+      }
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.015);
+      }
+
+      .ctr {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        overflow: hidden;
+        background: var(--card);
+      }
+      .ctr button {
+        border: 0;
+        background: transparent;
+        height: 30px;
+      }
+      .ctr .m {
+        width: 24px;
+        color: var(--dim);
+        font-size: 16px;
+      }
+      .ctr .m:hover {
+        color: var(--bad);
+        background: rgba(239, 68, 68, 0.08);
+      }
+      .ctr .v {
+        min-width: 36px;
+        padding: 0 8px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        border-left: 1px solid var(--line);
+      }
+      .ctr .v:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .ctr .v.has {
+        color: #000;
+        background: var(--c);
+      }
+      .ctr .v.has.neg {
+        background: var(--bad);
+        color: #fff;
+      }
+      .ctr button:disabled {
+        cursor: not-allowed;
+      }
+      .ctr button:disabled:hover {
+        background: transparent;
+      }
+      .ctr .v.has:disabled:hover {
+        background: var(--c);
+      }
+      td.tot {
+        font-family: 'Bebas Neue';
+        font-size: 24px;
+        min-width: 60px;
+      }
+      td.tot.neg {
+        color: var(--bad);
+      }
+      .abtn {
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        min-width: 84px;
+      }
+      .abtn:hover:not(:disabled) {
+        color: var(--text);
+        border-color: #4a4a55;
+      }
+      .abtn.outb:hover {
+        color: #fca5a5;
+        border-color: var(--bad);
+      }
+      .abtn.inb {
+        color: #4ade80;
+        border-color: rgba(34, 197, 94, 0.4);
+      }
+      .abtn.inb:hover:not(:disabled) {
+        background: rgba(34, 197, 94, 0.1);
+      }
+      .abtn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      /* log */
+      .bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 6px;
+      }
+      @media (max-width: 860px) {
+        .bottom {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+      }
+      .panel h3 {
+        font-family: 'Bebas Neue';
+        font-size: 22px;
+        letter-spacing: 1px;
+        margin: 0 0 10px;
+      }
+      .log {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 300px;
+        overflow: auto;
+      }
+      .log li {
+        display: flex;
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid #1f1f26;
+        font-size: 13px;
+      }
+      .log time {
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+        min-width: 92px;
+        font-size: 12px;
+        padding-top: 1px;
+      }
+      .log .d {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex: none;
+        background: var(--c);
+      }
+      .log .pos {
+        color: var(--good);
+        font-weight: 700;
+      }
+      .log .ng {
+        color: var(--bad);
+        font-weight: 700;
+      }
+      .empty {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 16px;
+        font-size: 13px;
+      }
+      .rules .r {
+        color: var(--muted);
+      }
+      .rules b {
+        font-family: 'Bebas Neue';
+        font-size: 18px;
+        color: var(--good);
+        text-align: right;
+      }
+      .rules b.neg {
+        color: var(--bad);
+      }
+      .help {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 14px;
+        line-height: 1.6;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      .help kbd {
+        background: var(--card2);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 11px;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%) translateY(30px);
+        opacity: 0;
+        background: var(--text);
+        color: #000;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: 0.25s;
+        pointer-events: none;
+        z-index: 9;
+        max-width: 90vw;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.18);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .pop {
+        animation: pop 0.3s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Roadies <span>Fantasy</span></h1>
+          <div class="sub">Live scoreboard <span class="saved" id="saved">Auto-saved</span></div>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="undo">↶ Undo</button>
+          <button class="btn" id="export">⬇ Export backup</button>
+          <label class="btn">⬆ Import<input type="file" id="import" accept="application/json" hidden /></label>
+          <button class="btn danger" id="reset">Reset</button>
+        </div>
+      </header>
+
+      <section class="board" id="board"></section>
+      <nav class="tabs" id="tabs"></nav>
+      <main id="teams"></main>
+
+      <div class="bottom">
+        <div class="panel">
+          <h3>Activity</h3>
+          <ul class="log" id="log"></ul>
+        </div>
+        <div class="panel">
+          <h3>Scoring rules</h3>
+          <div class="rules" id="rules"></div>
+          <div class="help">
+            Click a number to add <b>+1</b>, click <kbd>−</kbd> to remove one. Shortcut:
+            <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> to undo.<br />
+            Contestants 1–7 are the starting lineup; 8–10 are subs. When a starter goes <b>out</b>, their points stay
+            with the team and you can <b>sub in</b> a bench player (max 7 active).<br />
+            Bench players can't score until subbed in. Double-click a name to rename. Everything saves automatically in
+            this browser.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const KEY = 'roadies-fantasy-v1'
+      const UNDO_KEY = 'roadies-fantasy-undo-v1'
+      const TAB_KEY = 'roadies-fantasy-tab'
+      const ACTIVE_MAX = 7
+
+      const CATS = [
+        { k: 'elim', label: 'Elimination survived', pts: 1 },
+        { k: 'imm', label: 'Immunity', pts: 2 },
+        { k: 'perf', label: 'Performance', pts: 3 },
+        { k: 'taskDone', label: 'Task done', pts: 1 },
+        { k: 'bum', label: 'Bum performance', pts: -2 },
+        { k: 'taskWon', label: 'Task won', pts: 5 },
+        { k: 'semi', label: 'Semi finals', pts: 10 },
+        { k: 'final', label: 'Finals', pts: 20 },
+      ]
+
+      const SEED = [
+        {
+          id: 'aditya',
+          name: 'Aditya',
+          color: '#ef4444',
+          roster: [
+            'Salbani',
+            'Ganesh (Arwin)',
+            'Justin',
+            'Jacob',
+            'Kajal Banaras',
+            'Dolo Zing',
+            'Vyomesh',
+            'Prithvir',
+            'Sneha',
+            'Rhythm',
+          ],
+        },
+        {
+          id: 'prakhar',
+          name: 'Prakhar',
+          color: '#22d3ee',
+          roster: [
+            'Sneha Muscle Mommy',
+            'Karishma',
+            'Xerxes',
+            'Sanya',
+            'Kunal Loni',
+            'Vishu Bajaj',
+            'Siddharth Negi',
+            'Savy Sood',
+            'Shine',
+            'Daksh',
+          ],
+        },
+        {
+          id: 'nishchay',
+          name: 'Nishchay',
+          color: '#facc15',
+          roster: [
+            'Harmillan',
+            'Preet',
+            'Gurjant',
+            'Eksha Subba',
+            'Lokesh Sharma',
+            'Dhanush',
+            'Akom',
+            'Tushar Malik',
+            'Jayshree',
+            'Shravani',
+          ],
+        },
+      ]
+
+      const GANGS = [
+        { id: 'nikhil', name: 'Nikhil', type: 'OG' },
+        { id: 'neha', name: 'Neha', type: 'OG' },
+        { id: 'prince', name: 'Prince', type: 'OG' },
+        { id: 'abhishek', name: 'Abhishek', type: 'NewG' },
+        { id: 'bani', name: 'Bani', type: 'NewG' },
+        { id: 'baseer', name: 'Baseer', type: 'NewG' },
+      ]
+      // Gang per contestant (by team-number id). Missing = not on the gang boards; set it from the dropdown.
+      const SEED_GANGS = {
+        'aditya-1': 'bani',
+        'aditya-2': 'neha',
+        'aditya-3': 'neha',
+        'aditya-4': 'abhishek',
+        'aditya-5': 'abhishek',
+        'aditya-6': 'bani',
+        'aditya-7': 'abhishek',
+        'aditya-8': 'baseer',
+        'prakhar-2': 'neha',
+        'prakhar-3': 'prince',
+        'prakhar-4': 'prince',
+        'prakhar-5': 'nikhil',
+        'prakhar-6': 'nikhil',
+        'prakhar-7': 'bani',
+        'nishchay-1': 'bani',
+        'nishchay-2': 'prince',
+        'nishchay-3': 'nikhil',
+        'nishchay-4': 'abhishek',
+        'nishchay-5': 'baseer',
+        'nishchay-6': 'prince',
+        'nishchay-8': 'abhishek',
+        'nishchay-9': 'neha',
+        'nishchay-10': 'neha',
+      }
+
+      function fresh() {
+        return {
+          v: 1,
+          log: [],
+          teams: SEED.map(t => ({
+            id: t.id,
+            name: t.name,
+            color: t.color,
+            players: t.roster.map((n, i) => ({
+              id: `${t.id}-${i + 1}`,
+              num: i + 1,
+              name: n,
+              sub: i >= ACTIVE_MAX,
+              status: i < ACTIVE_MAX ? 'active' : 'bench',
+              scores: {},
+              gang: SEED_GANGS[`${t.id}-${i + 1}`] || '',
+            })),
+          })),
+        }
+      }
+
+      // ---------- storage ----------
+      function load(k, fallback) {
+        try {
+          const s = localStorage.getItem(k)
+          return s ? JSON.parse(s) : fallback
+        } catch {
+          return fallback
+        }
+      }
+      function store(k, v) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v))
+          return true
+        } catch {
+          return false
+        }
+      }
+
+      let state = load(KEY, null) || fresh()
+      // The published scoreboard ships the scorer's latest save as /roadies/state.json. A visitor
+      // (or a browser whose copy is older than that file) adopts it; edits made here still save locally.
+      const PUBLISHED = '/roadies/state.json'
+      async function adoptPublished() {
+        try {
+          const res = await fetch(PUBLISHED, { cache: 'no-store' })
+          if (!res.ok) return
+          const data = await res.json()
+          if (!Array.isArray(data.teams) || !data.bakedAt) return
+          if ((state.bakedAt || 0) >= data.bakedAt) return
+          state = migrate(data)
+          state.log = state.log || []
+          state.bakedAt = data.bakedAt
+          undoStack = []
+          save()
+          render()
+          const el = document.getElementById('saved')
+          if (el)
+            el.textContent =
+              'Synced ' + new Date(data.bakedAt).toLocaleDateString([], { day: 'numeric', month: 'short' })
+        } catch {
+          /* offline or no published state yet: keep what this browser has */
+        }
+      }
+      // migrate saves made before gangs existed — keeps all scores
+      function migrate(s) {
+        s.teams.forEach(t =>
+          t.players.forEach(p => {
+            if (p.gang === undefined) p.gang = SEED_GANGS[p.id] || ''
+          }),
+        )
+        return s
+      }
+      migrate(state)
+      let undoStack = load(UNDO_KEY, [])
+      let tab = load(TAB_KEY, 'all')
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {})
+
+      function save() {
+        const ok = store(KEY, state) && store(UNDO_KEY, undoStack)
+        const el = document.getElementById('saved')
+        el.textContent = ok ? 'Auto-saved' : 'Not saving!'
+        el.style.color = ok ? '' : 'var(--bad)'
+      }
+      function commit(fn, logEntry) {
+        undoStack.push(JSON.stringify(state))
+        if (undoStack.length > 60) undoStack.shift()
+        fn()
+        if (logEntry) {
+          state.log.unshift({ t: Date.now(), ...logEntry })
+          state.log = state.log.slice(0, 200)
+        }
+        save()
+        render()
+      }
+
+      // ---------- helpers ----------
+      const pPoints = p => CATS.reduce((s, c) => s + (p.scores[c.k] || 0) * c.pts, 0)
+      const tPoints = t => t.players.reduce((s, p) => s + pPoints(p), 0)
+      const activeCount = t => t.players.filter(p => p.status === 'active').length
+      const findP = id => {
+        for (const t of state.teams) {
+          const p = t.players.find(x => x.id === id)
+          if (p) return [t, p]
+        }
+        return []
+      }
+      const esc = s =>
+        String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+      const fmt = n => (n > 0 ? '+' : '') + n
+
+      function toast(msg) {
+        const el = document.getElementById('toast')
+        el.textContent = msg
+        el.classList.add('show')
+        clearTimeout(toast.t)
+        toast.t = setTimeout(() => el.classList.remove('show'), 2200)
+      }
+
+      // ---------- render ----------
+      function render() {
+        const ranked = [...state.teams].sort((a, b) => tPoints(b) - tPoints(a))
+        const ord = ['1st', '2nd', '3rd']
+        document.getElementById('board').innerHTML = ranked
+          .map((t, i) => {
+            const top = [...t.players].sort((a, b) => pPoints(b) - pPoints(a))[0]
+            const rank = i > 0 && tPoints(t) === tPoints(ranked[i - 1]) ? 'Tied' : ord[i]
+            return `<div class="tcard ${i === 0 && tPoints(t) > 0 ? 'first' : ''}" style="--c:${t.color}" data-tab="${t.id}">
+      <div class="rank">${i === 0 && tPoints(t) > 0 ? '🏆 ' : ''}${rank}</div>
+      <div class="tname">${esc(t.name)}</div>
+      <div class="pts">${tPoints(t)}<small>PTS</small></div>
+      <div class="meta">
+        <span>Active <b>${activeCount(t)}/${ACTIVE_MAX}</b></span>
+        <span>Out <b>${t.players.filter(p => p.status === 'out').length}</b></span>
+        <span>Bench <b>${t.players.filter(p => p.status === 'bench').length}</b></span>
+        ${top && pPoints(top) > 0 ? `<span>MVP <b>${esc(top.name)}</b> (${pPoints(top)})</span>` : ''}
+      </div></div>`
+          })
+          .join('')
+
+        document.getElementById('tabs').innerHTML =
+          `<button class="tab ${tab === 'all' ? 'on' : ''}" data-tab="all">All teams</button>` +
+          state.teams
+            .map(
+              t =>
+                `<button class="tab ${tab === t.id ? 'on' : ''}" data-tab="${t.id}" style="--c:${t.color}"><span class="dot"></span>${esc(t.name)}</button>`,
+            )
+            .join('')
+
+        const shown = tab === 'all' ? state.teams : state.teams.filter(t => t.id === tab)
+        document.getElementById('teams').innerHTML = shown.map(teamHTML).join('')
+
+        document.getElementById('log').innerHTML = state.log.length
+          ? state.log
+              .slice(0, 80)
+              .map(e => {
+                const t = state.teams.find(x => x.id === e.team)
+                const d = new Date(e.t)
+                const when =
+                  d.toLocaleDateString([], { day: 'numeric', month: 'short' }) +
+                  ' ' +
+                  d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                const pts = e.pts != null ? ` <span class="${e.pts < 0 ? 'ng' : 'pos'}">${fmt(e.pts)}</span>` : ''
+                return `<li><span class="d" style="--c:${t ? t.color : '#888'}"></span><time>${when}</time><span>${esc(e.text)}${pts}</span></li>`
+              })
+              .join('')
+          : '<li class="empty">No activity yet — start scoring!</li>'
+
+        document.getElementById('undo').disabled = !undoStack.length
+      }
+
+      function teamHTML(t) {
+        const ac = activeCount(t)
+        const rows = t.players
+          .map(p => {
+            const disabled = p.status !== 'active'
+            const cells = CATS.map(c => {
+              const n = p.scores[c.k] || 0
+              return `<td><div class="ctr">
+        <button class="m" data-act="dec" data-p="${p.id}" data-k="${c.k}" ${disabled || !n ? 'disabled' : ''} title="Remove one">−</button>
+        <button class="v ${n ? 'has' : ''} ${n && c.pts < 0 ? 'neg' : ''}" data-act="inc" data-p="${p.id}" data-k="${c.k}" ${disabled ? 'disabled' : ''} title="${c.label} +1">${n}</button>
+      </div></td>`
+            }).join('')
+            let tag = '',
+              action = ''
+            if (p.status === 'out') {
+              tag = '<span class="tag out">OUT</span>'
+              action = `<button class="abtn" data-act="restore" data-p="${p.id}">Restore</button>`
+            } else if (p.status === 'bench') {
+              tag = '<span class="tag sub">SUB</span>'
+              action = `<button class="abtn inb" data-act="subin" data-p="${p.id}" ${ac >= ACTIVE_MAX ? 'disabled title="Lineup full — mark someone out first"' : ''}>Sub in</button>`
+            } else {
+              if (p.sub) tag = '<span class="tag in">SUBBED IN</span>'
+              action =
+                `<button class="abtn outb" data-act="out" data-p="${p.id}">Mark out</button>` +
+                (p.sub
+                  ? ` <button class="abtn" data-act="bench" data-p="${p.id}" title="Send back to bench">Bench</button>`
+                  : '')
+            }
+            const tot = pPoints(p)
+            return `<tr class="${p.status} ${p.num === ACTIVE_MAX + 1 ? 'subsep' : ''}">
+      <td class="num">${p.num}</td>
+      <td class="name l"><span class="pname" data-act="rename" data-p="${p.id}" title="Double-click to rename">${esc(p.name)}</span>${tag}${gangSelect(p)}</td>
+      ${cells}
+      <td class="tot ${tot < 0 ? 'neg' : ''}">${tot}</td>
+      <td class="act">${action}</td></tr>`
+          })
+          .join('')
+        return `<section class="team" style="--c:${t.color}">
+    <div class="thead">
+      <div><h2>Team ${esc(t.name)}</h2>
+        <div class="info"><span>Active <b>${ac}/${ACTIVE_MAX}</b></span><span>Subs left <b>${t.players.filter(p => p.status === 'bench').length}</b></span></div></div>
+      <div class="total">${tPoints(t)} <span style="font-size:16px;color:var(--muted)">PTS</span></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th class="l">Contestant</th>
+        ${CATS.map(c => `<th>${c.label}<span class="p ${c.pts < 0 ? 'neg' : ''}">${fmt(c.pts)}</span></th>`).join('')}
+        <th>Total</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div></section>`
+      }
+
+      document.getElementById('rules').innerHTML = CATS.map(
+        c => `<span class="r">${c.label}</span><b class="${c.pts < 0 ? 'neg' : ''}">${fmt(c.pts)}</b>`,
+      ).join('')
+
+      // ---------- actions ----------
+      document.addEventListener('click', e => {
+        const tabEl = e.target.closest('[data-tab]')
+        if (tabEl) {
+          tab = tabEl.dataset.tab
+          store(TAB_KEY, tab)
+          render()
+          if (tabEl.classList.contains('tcard')) document.getElementById('tabs').scrollIntoView({ behavior: 'smooth' })
+          return
+        }
+        const b = e.target.closest('button[data-act]')
+        if (!b || b.disabled) return
+        const [t, p] = findP(b.dataset.p)
+        if (!p) return
+        const act = b.dataset.act
+        if (act === 'inc' || act === 'dec') {
+          const c = CATS.find(x => x.k === b.dataset.k),
+            d = act === 'inc' ? 1 : -1
+          commit(
+            () => {
+              p.scores[c.k] = Math.max(0, (p.scores[c.k] || 0) + d)
+            },
+            { team: t.id, text: `${p.name} · ${c.label} ${d > 0 ? '' : '(removed)'}`, pts: c.pts * d },
+          )
+          if (act === 'inc') {
+            const el = document.querySelector(`button.v[data-p="${p.id}"][data-k="${c.k}"]`)
+            el && el.classList.add('pop')
+          }
+        } else if (act === 'out') {
+          commit(
+            () => {
+              p.status = 'out'
+            },
+            { team: t.id, text: `${p.name} is OUT` },
+          )
+          if (t.players.some(x => x.status === 'bench'))
+            toast(`${p.name} out — you can sub in a bench player for ${t.name}`)
+        } else if (act === 'restore') {
+          if (activeCount(t) >= ACTIVE_MAX) return toast('Lineup is full (7). Bench or mark someone out first.')
+          commit(
+            () => {
+              p.status = 'active'
+            },
+            { team: t.id, text: `${p.name} restored` },
+          )
+        } else if (act === 'subin') {
+          if (activeCount(t) >= ACTIVE_MAX) return toast('Lineup is full (7). Mark someone out first.')
+          commit(
+            () => {
+              p.status = 'active'
+            },
+            { team: t.id, text: `${p.name} subbed in` },
+          )
+        } else if (act === 'bench') {
+          commit(
+            () => {
+              p.status = 'bench'
+            },
+            { team: t.id, text: `${p.name} sent back to bench` },
+          )
+        }
+      })
+
+      function gangSelect(p) {
+        const g = GANGS.find(x => x.id === p.gang)
+        const opts = ['OG', 'NewG']
+          .map(
+            type =>
+              `<optgroup label="Gang ${type}s">` +
+              GANGS.filter(x => x.type === type)
+                .map(x => `<option value="${x.id}" ${x.id === p.gang ? 'selected' : ''}>${type} · ${x.name}</option>`)
+                .join('') +
+              '</optgroup>',
+          )
+          .join('')
+        return `<select class="gang ${g ? g.type.toLowerCase() : 'none'}" data-gang="${p.id}" title="Change gang">
+    <option value="" ${g ? '' : 'selected'}>${g ? 'No gang' : '+ Set gang'}</option>${opts}</select>`
+      }
+
+      document.addEventListener('change', e => {
+        const s = e.target.closest('select.gang')
+        if (!s) return
+        const [t, p] = findP(s.dataset.gang)
+        if (!p) return
+        const g = GANGS.find(x => x.id === s.value)
+        commit(
+          () => {
+            p.gang = s.value
+          },
+          { team: t.id, text: `${p.name} → ${g ? `${g.type} ${g.name}` : 'no gang'}` },
+        )
+      })
+
+      document.addEventListener('dblclick', e => {
+        const n = e.target.closest('.pname')
+        if (!n) return
+        const [t, p] = findP(n.dataset.p)
+        if (!p) return
+        const name = prompt('Rename contestant', p.name)
+        if (name && name.trim() && name.trim() !== p.name) {
+          const old = p.name
+          commit(
+            () => {
+              p.name = name.trim()
+            },
+            { team: t.id, text: `${old} renamed to ${p.name}` },
+          )
+        }
+      })
+
+      function undo() {
+        if (!undoStack.length) return
+        state = migrate(JSON.parse(undoStack.pop()))
+        save()
+        render()
+        toast('Undone')
+      }
+      document.getElementById('undo').onclick = undo
+      document.addEventListener('keydown', e => {
+        if (
+          (e.metaKey || e.ctrlKey) &&
+          e.key.toLowerCase() === 'z' &&
+          !e.shiftKey &&
+          !/INPUT|TEXTAREA/.test(document.activeElement.tagName)
+        ) {
+          e.preventDefault()
+          undo()
+        }
+      })
+
+      document.getElementById('export').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = `roadies-fantasy-${new Date().toISOString().slice(0, 10)}.json`
+        a.click()
+        URL.revokeObjectURL(a.href)
+        toast('Backup downloaded')
+      }
+      document.getElementById('import').onchange = async e => {
+        const f = e.target.files[0]
+        if (!f) return
+        try {
+          const data = JSON.parse(await f.text())
+          if (!Array.isArray(data.teams)) throw 0
+          commit(() => {
+            state = migrate(data)
+            state.log = state.log || []
+          })
+          toast('Backup restored')
+        } catch {
+          toast('That file is not a valid backup')
+        }
+        e.target.value = ''
+      }
+      document.getElementById('reset').onclick = () => {
+        if (!confirm('Reset ALL scores and statuses? (You can still Undo this.)')) return
+        commit(() => {
+          state = fresh()
+        })
+        toast('Scoreboard reset')
+      }
+
+      // keep multiple open tabs in sync
+      window.addEventListener('storage', e => {
+        if (e.key === KEY && e.newValue) {
+          state = migrate(JSON.parse(e.newValue))
+          undoStack = load(UNDO_KEY, [])
+          render()
+        }
+      })
+
+      save()
+      render()
+      adoptPublished()
+    </script>
+  </body>
+</html>
