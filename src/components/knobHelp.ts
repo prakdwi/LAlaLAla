@@ -19,6 +19,10 @@ const HELP: Record<string, KnobHelp> = {
     tech: 'Stereo position of this pad (equal-power panner, −1 left to +1 right).',
     plain: 'Moves this sound to the left or right speaker.',
   },
+  Pan: {
+    tech: 'Stereo position of the sample (equal-power panner, −1 left to +1 right).',
+    plain: 'Moves this sound to the left or right speaker.',
+  },
   Attack: {
     tech: 'Amplitude envelope rise time from silence to full level.',
     plain: 'How quickly the sound fades in. Low is snappy, high is a soft swell.',

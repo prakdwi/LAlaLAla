@@ -609,24 +609,33 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
   else if (screen === 'sound')
     screenBody = (
       <>
-        <div className={`sampler-layout ${jamOwnsSurface ? 'single' : ''}`}>
-          {track.kind === 'drums' || track.kind === 'keys' ? (
-            <>
-              {jamOwnsSurface ? null : track.kind === 'drums' ? <PadGrid /> : <KeyboardPiano track={track} />}
-              <WaveformEditor key={track.sampleBufferId + track.id} />
-            </>
-          ) : track.kind === 'synth' ? (
-            <>
-              <KeyboardPiano track={track} />
-              <SynthPanel track={track} />
-            </>
-          ) : (
-            <>
-              {surface}
-              <EffectRack />
-            </>
-          )}
-        </div>
+        {track.kind === 'drums' ? (
+          <div className={`sampler-layout ${jamOwnsSurface ? 'single' : ''}`}>
+            {jamOwnsSurface ? null : <PadGrid />}
+            <WaveformEditor key={track.sampleBufferId + track.id} />
+          </div>
+        ) : track.kind === 'keys' || track.kind === 'synth' ? (
+          // the editor wants the full width; the keyboard sits under it, full width too
+          <>
+            <div className="sampler-layout single">
+              {track.kind === 'keys' ? (
+                <WaveformEditor key={track.sampleBufferId + track.id} />
+              ) : (
+                <SynthPanel track={track} />
+              )}
+            </div>
+            {!jamOwnsSurface && (
+              <div className="sound-keyboard">
+                <KeyboardPiano track={track} />
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="sampler-layout">
+            {surface}
+            <EffectRack />
+          </div>
+        )}
         {(track.kind === 'drums' || track.kind === 'keys' || track.kind === 'synth') && <EffectRack />}
       </>
     )

@@ -1432,6 +1432,36 @@ body {
 .device .sampler-layout.single {
   grid-template-columns: minmax(0, 1fr);
 }
+/* the keyboard under a sample or synth editor on the Sound screen */
+.sound-keyboard {
+  margin-top: 14px;
+  border: 1px solid #3e3728;
+  border-radius: 6px;
+  overflow: hidden;
+}
+/* keys never shrink below a playable size: the section scrolls sideways instead */
+.device .keyboard-section {
+  overflow-x: auto;
+}
+.device .keyboard-section .piano-keyboard {
+  width: max(100%, 560px);
+  height: 160px;
+}
+.device .white-key {
+  min-width: 34px;
+}
+.device .keyboard-section .section-heading,
+.device .sample-section .section-heading {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 43px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  row-gap: 6px;
+}
+.device .sample-section .inline-actions button {
+  white-space: nowrap;
+}
 .device .welcome-actions {
   justify-content: space-between;
   align-items: center;

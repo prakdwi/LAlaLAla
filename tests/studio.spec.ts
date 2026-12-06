@@ -572,6 +572,8 @@ test('key, scale lock, chord mode and the progression writer in the piano roll',
   const scroll = page.locator('.piano-scroll')
   await scroll.scrollIntoViewIfNeeded()
   const clickPitch = async (pitch: number, x: number) => {
+    // the transport sits below the editor; a click there scrolls the page, so bring the roll back
+    await scroll.scrollIntoViewIfNeeded()
     const top = (108 - 1 - pitch) * 14
     await scroll.evaluate((element, value) => {
       element.scrollTop = value

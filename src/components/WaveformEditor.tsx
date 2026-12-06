@@ -14,6 +14,8 @@ export function WaveformEditor() {
   const track = project.tracks.find(item => item.id === selectedTrackId)!
   const pad = track.pads.find(item => item.id === selectedPadId) ?? track.pads[0]
   const ownSample = Boolean(pad.bufferId)
+  // a pitched sampler plays one sample across the keyboard: no slices, chokes or pad names
+  const pitched = track.kind === 'keys'
   const kitBuffer = engine.buffers.get(track.sampleBufferId)
   const buffer = ownSample ? engine.buffers.get(pad.bufferId!) : kitBuffer
   const padPicker = useRef<HTMLInputElement>(null)
@@ -170,25 +172,32 @@ export function WaveformEditor() {
       }}
     >
       <div className="section-heading">
-        <h2>Sample editor</h2>
+        <h2>{pitched ? 'Sample' : 'Sample editor'}</h2>
         <div className="inline-actions">
-          <button disabled={!kitBuffer || loading} onClick={() => kitBuffer && slice(kitBuffer, track.sampleBufferId)}>
-            <Scissors size={13} />
-            Auto-slice
-          </button>
+          {!pitched && (
+            <button
+              disabled={!kitBuffer || loading}
+              onClick={() => kitBuffer && slice(kitBuffer, track.sampleBufferId)}
+            >
+              <Scissors size={13} />
+              Auto-slice
+            </button>
+          )}
           <button disabled={loading || !ready} onClick={() => picker.current?.click()}>
             <Upload size={13} />
             {loading ? 'Decoding...' : 'Load sample'}
           </button>
-          <button
-            disabled={loading || !ready}
-            onClick={() => padPicker.current?.click()}
-            title={`Load a file onto pad ${track.pads.indexOf(pad) + 1} only, keeping the rest of the kit`}
-          >
-            <Upload size={13} />
-            To pad {track.pads.indexOf(pad) + 1}
-          </button>
-          {ownSample && (
+          {!pitched && (
+            <button
+              disabled={loading || !ready}
+              onClick={() => padPicker.current?.click()}
+              title={`Load a file onto pad ${track.pads.indexOf(pad) + 1} only, keeping the rest of the kit`}
+            >
+              <Upload size={13} />
+              To pad {track.pads.indexOf(pad) + 1}
+            </button>
+          )}
+          {ownSample && !pitched && (
             <button onClick={useKitSample} title="Drop the pad's own sample and go back to a slice of the kit sample">
               Use kit sample
             </button>
@@ -196,10 +205,10 @@ export function WaveformEditor() {
           <button
             disabled={!buffer || loading}
             onClick={() => void saveKitToLibrary(track)}
-            title="Save this kit to the sound library"
+            title={pitched ? 'Save this sample to the sound library' : 'Save this kit to the sound library'}
           >
             <Save size={13} />
-            Save kit
+            {pitched ? 'Save sample' : 'Save kit'}
           </button>
         </div>
       </div>
@@ -271,8 +280,16 @@ export function WaveformEditor() {
       </div>
       <div className="wave-toolbar">
         <span>
-          SLICE {String(track.pads.indexOf(pad) + 1).padStart(2, '0')}
-          <b> / {track.pads.length}</b>
+          {pitched ? (
+            <>
+              WHOLE SAMPLE <b>/ TRIM IN AND OUT</b>
+            </>
+          ) : (
+            <>
+              SLICE {String(track.pads.indexOf(pad) + 1).padStart(2, '0')}
+              <b> / {track.pads.length}</b>
+            </>
+          )}
         </span>
         <input
           aria-label="Waveform scroll"
@@ -315,19 +332,21 @@ export function WaveformEditor() {
             <span>s</span>
           </label>
         ))}
-        <label>
-          Choke
-          <select
-            aria-label="Choke group"
-            value={pad.chokeGroup}
-            onChange={event => updatePad('chokeGroup', Number(event.target.value))}
-          >
-            <option value="0">Off</option>
-            {[1, 2, 3, 4].map(group => (
-              <option key={group}>{group}</option>
-            ))}
-          </select>
-        </label>
+        {!pitched && (
+          <label>
+            Choke
+            <select
+              aria-label="Choke group"
+              value={pad.chokeGroup}
+              onChange={event => updatePad('chokeGroup', Number(event.target.value))}
+            >
+              <option value="0">Off</option>
+              {[1, 2, 3, 4].map(group => (
+                <option key={group}>{group}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="check-label">
           <input type="checkbox" checked={pad.loop} onChange={event => updatePad('loop', event.target.checked)} />
           Loop
@@ -336,29 +355,35 @@ export function WaveformEditor() {
           <input type="checkbox" checked={pad.reverse} onChange={event => updatePad('reverse', event.target.checked)} />
           Reverse
         </label>
-        <label className="check-label">
-          <input type="checkbox" checked={pad.mute} onChange={event => updatePad('mute', event.target.checked)} />
-          Mute pad
-        </label>
-        <label>
-          Name
-          <input
-            aria-label="Pad name"
-            value={pad.name ?? ''}
-            placeholder={`Pad ${track.pads.indexOf(pad) + 1}`}
-            maxLength={12}
-            onChange={event =>
-              edit(
-                'Pad name',
-                draft => {
-                  const target = draft.tracks.find(item => item.id === track.id)?.pads.find(item => item.id === pad.id)
-                  if (target) target.name = event.target.value || undefined
-                },
-                `${pad.id}-name`,
-              )
-            }
-          />
-        </label>
+        {!pitched && (
+          <label className="check-label">
+            <input type="checkbox" checked={pad.mute} onChange={event => updatePad('mute', event.target.checked)} />
+            Mute pad
+          </label>
+        )}
+        {!pitched && (
+          <label>
+            Name
+            <input
+              aria-label="Pad name"
+              value={pad.name ?? ''}
+              placeholder={`Pad ${track.pads.indexOf(pad) + 1}`}
+              maxLength={12}
+              onChange={event =>
+                edit(
+                  'Pad name',
+                  draft => {
+                    const target = draft.tracks
+                      .find(item => item.id === track.id)
+                      ?.pads.find(item => item.id === pad.id)
+                    if (target) target.name = event.target.value || undefined
+                  },
+                  `${pad.id}-name`,
+                )
+              }
+            />
+          </label>
+        )}
       </div>
       <div className="pad-parameters">
         <Range label="Gain" value={pad.gain} min={0} max={1.5} onChange={value => updatePad('gain', value)} />
@@ -371,7 +396,13 @@ export function WaveformEditor() {
           format={`${pad.pitchSemitones} st`}
           onChange={value => updatePad('pitchSemitones', value)}
         />
-        <Range label="Pad pan" value={pad.pan} min={-1} max={1} onChange={value => updatePad('pan', value)} />
+        <Range
+          label={pitched ? 'Pan' : 'Pad pan'}
+          value={pad.pan}
+          min={-1}
+          max={1}
+          onChange={value => updatePad('pan', value)}
+        />
         <Range
           label="Attack"
           value={pad.attack}
