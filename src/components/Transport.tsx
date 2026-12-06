@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { Circle, Mic, Play, Repeat, Square, Timer, Music4 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronUp, Circle, Mic, Minus, Play, Plus, Repeat, Square, Timer, Music4 } from 'lucide-react'
 import { engine } from '../audio/engine'
 import { useStudio } from '../state/store'
 import {
@@ -14,9 +14,10 @@ import {
   toggleMetronome,
   toggleRecord,
 } from '../state/actions'
-import { IconButton } from './Controls'
 import { KeyPicker } from './KeyPicker'
+import { haptic } from '../ui/feel'
 
+/** the device's bottom panel: transport keys, LCD readouts, tempo, key, toggles and the master meter */
 export function Transport() {
   const {
     project,
@@ -36,6 +37,9 @@ export function Transport() {
   } = useStudio()
   const meter = useRef<HTMLCanvasElement>(null)
   const lufs = useRef<HTMLSpanElement>(null)
+  const taps = useRef<number[]>([])
+  const [tapped, setTapped] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const track = project.tracks.find(item => item.id === selectedTrackId)
   useEffect(() => {
     let frame = 0
@@ -65,7 +69,8 @@ export function Transport() {
         const level = Math.max(0, Math.min(1, (20 * Math.log10(rms || 0.00001) + 60) / 60))
         context.clearRect(0, 0, canvas.width, canvas.height)
         for (let index = 0; index < 28; index++) {
-          context.fillStyle = index / 28 < level ? (index > 24 ? '#c4583a' : '#8abb43') : '#38382a'
+          context.fillStyle =
+            index / 28 < level ? (index > 24 ? '#ff5a3c' : index > 20 ? '#f3c53d' : '#8fd34a') : '#2a2a21'
           context.fillRect(index * 5, 0, 3, 14)
         }
         canvas.dataset.level = rms.toFixed(5)
@@ -81,94 +86,161 @@ export function Transport() {
     beat >= 0 ? Math.floor(beat / beatsPerBar) + 1 : beat < 0 && playing ? Math.floor(beat / beatsPerBar) + 1 : 1
   const beatInBar = beat >= 0 ? (Math.floor(beat) % beatsPerBar) + 1 : 1
   const sixteenth = beat >= 0 ? Math.floor((beat % 1) * 4) + 1 : 1
+  // the tempo LED: lit for the first part of every beat, red on the downbeat
+  const beatPhase = playing && beat >= 0 ? beat % 1 : 1
+  const ledOn = playing && beatPhase < 0.35
+  const downbeat = ledOn && beatInBar === 1
+  const nudge = (delta: number) => {
+    setTempo(Math.max(40, Math.min(240, Math.round(project.bpm + delta))))
+    haptic('tick')
+  }
+  const tap = () => {
+    const now = performance.now()
+    const recent = taps.current.filter(time => now - time < 2500)
+    recent.push(now)
+    taps.current = recent.slice(-6)
+    setTapped(true)
+    setTimeout(() => setTapped(false), 120)
+    if (taps.current.length >= 3) {
+      const gaps = taps.current.slice(1).map((time, index) => time - taps.current[index])
+      const average = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length
+      setTempo(Math.max(40, Math.min(240, Math.round(60000 / average))))
+    }
+  }
+  const status =
+    playing && beat < 0
+      ? 'COUNT-IN'
+      : recordingAudio
+        ? 'AUDIO RECORDING'
+        : recording
+          ? 'RECORDING'
+          : songMode
+            ? 'SONG'
+            : `${beatsPerBar} / 4 PATTERN`
   return (
-    <div className="transport">
-      <div className="transport-buttons">
+    <div
+      className={`transport ${playing ? 'is-playing' : ''} ${recording ? 'is-recording' : ''} ${expanded ? 'expanded' : ''}`}
+    >
+      <div className="transport-buttons" role="group" aria-label="Transport">
+        <button className="transport-key stop-key" aria-label="Stop" onClick={stop} title="Stop (Space while playing)">
+          <Square size={15} fill="currentColor" />
+          <span>STOP</span>
+        </button>
         <button
-          className={`play-button ${playing ? 'running' : ''}`}
+          className={`transport-key play-button ${playing && !songMode ? 'running' : ''}`}
           aria-label={playing ? 'Stop playback' : 'Play pattern'}
           disabled={!ready}
           onClick={() => (playing ? stop() : void play(false))}
+          title="Play the current pattern as a loop (Space)"
         >
-          <Play size={17} fill="currentColor" />
-          {playing ? 'Playing' : 'Play'}
+          <Play size={18} fill="currentColor" />
+          <span>LOOP</span>
+          <i className="key-led" />
         </button>
-        <IconButton title="Stop" onClick={stop}>
-          <Square size={16} fill="currentColor" />
-        </IconButton>
-        <IconButton
-          title="Record pads into pattern"
+        <button
+          className={`transport-key song-key ${playing && songMode ? 'running' : ''}`}
+          aria-label={playing && songMode ? 'Stop song' : 'Play song'}
+          disabled={!ready}
+          onClick={() => (playing && songMode ? stop() : void play(true))}
+          title="Play the whole arrangement from the playhead (Enter)"
+        >
+          <Play size={18} fill="currentColor" />
+          <span>SONG</span>
+          <i className="key-led" />
+        </button>
+        <button
+          className={`transport-key rec-key ${recording ? 'recording' : ''}`}
+          aria-label="Record pads into pattern"
+          title="Record pad hits, keys and audio (R)"
           disabled={!ready}
           aria-pressed={recording}
-          className={`icon-button ${recording ? 'recording' : ''}`}
           onClick={toggleRecord}
         >
-          <Circle size={17} fill={recording ? 'currentColor' : 'none'} />
-        </IconButton>
+          <Circle size={16} fill={recording ? 'currentColor' : 'none'} />
+          <span>REC</span>
+          <i className="key-led" />
+        </button>
       </div>
-      <div className="position" title={songMode ? 'Song position' : 'Pattern position'}>
-        <strong>
-          {String(Math.max(bar, playing && beat < 0 ? bar : 1)).padStart(2, '0')}
-          <span> : </span>
-          {String(beatInBar).padStart(2, '0')}
-          <span> : </span>
-          {String(sixteenth).padStart(2, '0')}
-        </strong>
-        <small>
-          {playing && beat < 0
-            ? 'COUNT-IN'
-            : recordingAudio
-              ? 'AUDIO RECORDING'
-              : recording
-                ? 'RECORDING'
-                : songMode
-                  ? 'SONG'
-                  : `${beatsPerBar} / 4 PATTERN`}
-        </small>
+      <div className="lcd-cluster">
+        <div className="position lcd" title={songMode ? 'Song position' : 'Pattern position'}>
+          <strong>
+            {String(Math.max(bar, playing && beat < 0 ? bar : 1)).padStart(2, '0')}
+            <span>:</span>
+            {String(beatInBar).padStart(2, '0')}
+            <span>:</span>
+            {String(sixteenth).padStart(2, '0')}
+          </strong>
+          <small>{status}</small>
+        </div>
+        <div className="tempo lcd">
+          <i className={`beat-led ${ledOn ? 'on' : ''} ${downbeat ? 'down' : ''}`} aria-hidden="true" />
+          <button className="nudge" aria-label="Slower" onClick={() => nudge(-1)} title="Tempo down (hold Shift for 5)">
+            <Minus size={11} />
+          </button>
+          <label>
+            <input
+              aria-label="BPM"
+              type="number"
+              min="40"
+              max="240"
+              value={project.bpm}
+              onChange={event => setTempo(Number(event.target.value))}
+            />
+            <span>BPM</span>
+          </label>
+          <button className="nudge" aria-label="Faster" onClick={() => nudge(1)} title="Tempo up">
+            <Plus size={11} />
+          </button>
+          <button
+            className={`tap ${tapped ? 'lit' : ''}`}
+            onClick={tap}
+            title="Tap this button in time to set the tempo"
+          >
+            TAP
+          </button>
+        </div>
+        <label className="time-signature lcd">
+          <select
+            aria-label="Time signature"
+            value={project.timeSignature.beats}
+            onChange={event => setTimeSignature(Number(event.target.value))}
+          >
+            {[2, 3, 4, 5, 6, 7].map(beats => (
+              <option key={beats} value={beats}>
+                {beats}/4
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="swing lcd">
+          Swing <output>{Math.round(project.swing * 100)}%</output>
+          <input
+            aria-label="Swing"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={project.swing}
+            onChange={event => setSwing(Number(event.target.value))}
+          />
+        </label>
       </div>
-      <label className="tempo">
-        <input
-          aria-label="BPM"
-          type="number"
-          min="40"
-          max="240"
-          value={project.bpm}
-          onChange={event => setTempo(Number(event.target.value))}
-        />
-        <span>BPM</span>
-      </label>
-      <label className="time-signature">
-        <select
-          aria-label="Time signature"
-          value={project.timeSignature.beats}
-          onChange={event => setTimeSignature(Number(event.target.value))}
-        >
-          {[2, 3, 4, 5, 6, 7].map(beats => (
-            <option key={beats} value={beats}>
-              {beats}/4
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="swing">
-        Swing <output>{Math.round(project.swing * 100)}%</output>
-        <input
-          aria-label="Swing"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={project.swing}
-          onChange={event => setSwing(Number(event.target.value))}
-        />
-      </label>
+      <button
+        className={`transport-more ${expanded ? 'on' : ''}`}
+        onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
+        aria-label={expanded ? 'Fewer transport controls' : 'More transport controls'}
+      >
+        <ChevronUp size={14} />
+        {expanded ? 'Less' : 'More'}
+      </button>
       <KeyPicker />
       <div className="transport-toggles">
         <button
           className={`toggle ${project.metronome ? 'on' : ''}`}
           aria-pressed={project.metronome}
           onClick={toggleMetronome}
-          title="Metronome"
+          title="Metronome (M)"
         >
           <Timer size={13} />
           Click

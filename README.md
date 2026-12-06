@@ -15,9 +15,26 @@ npm run dev       # plain Vite only
 
 `dev.sh` uses tmux when installed (`brew install tmux`), otherwise opens two Terminal windows on macOS. The app is browser-only, so the "backend" pane runs the engine toolchain rather than a server. A click or key press unlocks the audio context.
 
+## The device
+
+The studio is laid out like one piece of hardware. The header LCD shows the project; the row of track keys picks the instrument; four lit mode keys choose what the screen shows, and the transport sits in a dock at the bottom of the window, always within reach.
+
+| Screen | What is on it |
+| --- | --- |
+| **Play** (Shift+1) | the step sequencer or piano roll, plus the pads or the keyboard for the selected track |
+| **Sound** (Shift+2) | the sample editor or synth panel with the pads or keys beside it, and the track's effect rack |
+| **Song** (Shift+3) | the arrangement timeline and the editor for whatever clip is selected |
+| **Mix** (Shift+4) | the mixer and the effect rack |
+
+A help LCD next to the mode keys says, in one sentence, what to do on the current screen. **Files** (the left rail on wide windows, a drawer on narrow ones) holds projects, the sound library, packs and patterns.
+
+**Transport.** STOP, LOOP (play the pattern), SONG (play the arrangement) and REC are real keys with LEDs. The tempo LCD has - and + nudges, a TAP key, and a beat LED that flashes amber on every beat and red on the downbeat. On phones the dock folds to the keys and the two readouts; **More** opens the rest.
+
+**Feel.** Every press has a response: keys depress, pads light up with a ripple, steps pop, knobs turn with a detent click, and screens light up when switched. Knobs are grabbed and dragged up or down (hold Shift for fine control, double-click to centre, or use the scroll wheel); the slider underneath still works for the keyboard. The **Feel** menu in the header switches three channels: *Vibration* (the Vibration API, on phones and some laptops), *Click sounds* (tiny synthesized clicks on the live output, never part of an export), and *Animations* (also honours a system reduced-motion setting).
+
 ## What it does
 
-**Starters.** The first visit opens a starter picker: seven genre templates (trap, boom bap, house, lo-fi, drill, afrobeats, pop) that each build a kit, drums, chords, a bass line and a short arrangement in a key, then a three-step coach walks through play, edit and tweak. **New from a starter** in the project menu does the same later.
+**Starters.** The first visit powers the device on with a starter picker: seven genre templates (trap, boom bap, house, lo-fi, drill, afrobeats, pop) that each build a kit, drums, chords, a bass line and a short arrangement in a key, plus **Surprise me**. A three-step coach then walks through play, edit and tweak and ends on the two moves that finish a track: Build song and Export. **New from a starter** in the project menu does the same later.
 
 **Key and scale.** The transport holds the project key (root and scale). **In key** snaps the piano roll, the on-screen keyboard, the computer keyboard and MIDI input to the scale and dims the other notes. **Chord** turns one key or click into a triad, seventh, spread or power chord, and **Write chords** fills a MIDI clip with one of 20 progressions in the key.
 
@@ -90,7 +107,9 @@ src/content/   factory packs (kits rendered with the drum synth, synth patches)
 src/db/        IndexedDB: multiple projects, audio blobs, garbage collection, import
 src/export/    MP3 (lamejs in a worker), ZIP bundles (fflate)
 src/components Timeline, PianoRoll, AudioClipEditor, AutomationEditor, SynthPanel, KeyboardPiano,
-               StepSequencer, PadGrid, WaveformEditor, Mixer, EffectRack, Transport, JamPanel
+               StepSequencer, PadGrid, WaveformEditor, Mixer, EffectRack, Transport, JamPanel, Welcome
+src/ui/        feel (vibration, click sounds, press animations, preferences)
+src/device.css the hardware skin: chassis, LCDs, LEDs, keys, pads, knobs, screens, motion
 tests/         Chromium Web Audio and UI integration tests
 ```
 

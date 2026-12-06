@@ -1,7 +1,7 @@
 import { engine } from '../audio/engine'
 import { stepDuration } from '../audio/timing'
 import { midi, type MidiMessage } from '../audio/midi'
-import { notify, reportError, useStudio } from './store'
+import { notify, reportError, setScreen, useStudio } from './store'
 import { makeEffect, makePattern, makeStep, makeTrack, stepsPerBar, uid } from './defaults'
 import { snapBeat } from './arrangement'
 import type { AudioClip, AutomationTarget, Clip, MidiClip, Pad, Project, Track, TrackKind } from './types'
@@ -590,6 +590,8 @@ export function addClip(
   })
   const clip = useStudio.getState().project.clips.find(item => item.id === id)
   if (clip) selectClip(clip)
+  // an automation clip lives on the timeline: light the song screen so the curve is in view
+  if (kind === 'automation') setScreen('song')
   return id
 }
 

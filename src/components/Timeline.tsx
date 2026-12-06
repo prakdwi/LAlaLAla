@@ -16,7 +16,7 @@ import {
 import { notify, useStudio } from '../state/store'
 import { buildSong, STRUCTURES } from '../state/songBuilder'
 import { uid } from '../state/defaults'
-import { addClip, addLane, deleteClip, play, removeLane, seek, selectClip, setLoopRegion, stop } from '../state/actions'
+import { addClip, addLane, deleteClip, removeLane, seek, selectClip, setLoopRegion } from '../state/actions'
 import {
   arrangementEnd,
   beatsPerBar,
@@ -40,8 +40,7 @@ type Drag = {
 }
 
 export function Timeline() {
-  const { project, zoom, selectedClipId, selectedLaneId, positionBeats, playing, songMode, edit, ready, patternId } =
-    useStudio()
+  const { project, zoom, selectedClipId, selectedLaneId, positionBeats, edit, patternId } = useStudio()
   const [drag, setDrag] = useState<Drag | null>(null)
   const [snap, setSnap] = useState(true)
   const [builder, setBuilder] = useState(false)
@@ -214,12 +213,6 @@ export function Timeline() {
           <IconButton title="Zoom in timeline" onClick={() => useStudio.setState({ zoom: Math.min(160, zoom * 1.5) })}>
             <Plus size={14} />
           </IconButton>
-          <button
-            disabled={!project.clips.length || !ready}
-            onClick={() => (playing && songMode ? stop() : void play(true))}
-          >
-            {playing && songMode ? 'Stop song' : 'Play song'}
-          </button>
           <IconButton title="Add lane" onClick={() => addLane()}>
             <Plus size={16} />
           </IconButton>

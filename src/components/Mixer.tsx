@@ -73,7 +73,7 @@ export function Mixer() {
             )}
           </div>
           <div className="export-container">
-            <button onClick={() => setShowAdd(!showAdd)} aria-expanded={showAdd}>
+            <button onClick={() => setShowAdd(!showAdd)} aria-expanded={showAdd} aria-label="Add channel">
               <Plus size={13} />
               Add track
             </button>

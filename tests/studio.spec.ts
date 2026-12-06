@@ -1,8 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 
 const youtubeFixture = readFileSync(new URL('./fixtures/youtube-api.js', import.meta.url), 'utf8')
+
+/** light one of the device screens: Play, Sound, Song or Mix */
+const openScreen = (page: Page, name: 'Play' | 'Sound' | 'Song' | 'Mix') =>
+  page.locator('.mode-button', { hasText: new RegExp(`^${name}`) }).click()
 
 test.beforeEach(async ({ page }) => {
   // the first-run starter picker is covered by its own test; every other test starts on the demo loop
@@ -36,6 +40,7 @@ test('real audio playback, visual clock, undo and redo', async ({ page }) => {
 })
 
 test('uploaded file is sliced, playable and restored from IndexedDB', async ({ page }) => {
+  await openScreen(page, 'Sound')
   await page.evaluate(async () => {
     const { encodeWav } = await import('/src/audio/wav.ts')
     const sampleRate = 44100
@@ -70,6 +75,7 @@ test('uploaded file is sliced, playable and restored from IndexedDB', async ({ p
 })
 
 test('arrangement clips: select, resize, loop region, play song, downloadable WAV/JSON', async ({ page }) => {
+  await openScreen(page, 'Song')
   await expect(page.locator('.clip')).toHaveCount(2)
   await page.locator('.clip').first().click()
   await expect(page.getByRole('spinbutton', { name: 'Clip length' })).toHaveValue('8')
@@ -148,6 +154,7 @@ test('audio track records microphone input into a clip after a count-in', async 
   await expect(page.locator('.position small')).toContainText('AUDIO RECORDING', { timeout: 10000 })
   await page.waitForTimeout(1200)
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await openScreen(page, 'Song')
   await expect(page.locator('.clip-audio')).toHaveCount(1)
   await page.locator('.clip-audio').click()
   await expect(page.getByRole('tab', { name: 'Audio clip' })).toHaveAttribute('aria-selected', 'true')
@@ -163,6 +170,7 @@ test('bus send, sidechain compressor, automation clip and project library', asyn
   await page.getByRole('button', { name: 'Add track' }).click()
   await page.getByRole('menuitem', { name: /Bus/ }).click()
   await page.locator('.track-library button').first().click()
+  await openScreen(page, 'Mix')
   await page.getByRole('slider', { name: 'Kick send to Bus 1' }).fill('0.8')
   await page.getByRole('combobox', { name: 'Kick output' }).selectOption({ label: '→ Bus 1' })
   await page.getByRole('combobox', { name: 'Add effect' }).selectOption('compressor')
@@ -299,6 +307,7 @@ test('trim, pitch, loop gating and future-scheduled choke groups', async ({ page
 })
 
 test('desktop and mobile layouts and nonblank waveform', async ({ page }) => {
+  await openScreen(page, 'Sound')
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -375,6 +384,7 @@ test('YouTube links, Jam recording, independent song transfer, reload and WAV ex
   await expect(page.locator('.jam-take .section-heading')).toContainText('0 NOTES')
   await expect(page.getByRole('button', { name: 'Add to song', exact: true })).toBeDisabled()
   await page.getByRole('link', { name: 'Studio', exact: true }).click()
+  await openScreen(page, 'Song')
   await expect(page.locator('.clip').last()).toContainText('YouTube pad take')
   await page.locator('.clip').last().click()
   await expect(page.getByRole('spinbutton', { name: 'Clip length', exact: true })).toHaveValue('12')
@@ -524,7 +534,9 @@ test('first run: starter picker builds a playing project in key and the coach fo
   await expect(page.getByLabel('Key root')).toHaveValue('10')
   await expect(page.getByLabel('Scale', { exact: true })).toHaveValue('major')
   await expect(page.locator('.track-library button')).toHaveCount(3)
+  await openScreen(page, 'Song')
   await expect(page.locator('.clip')).toHaveCount(3)
+  await openScreen(page, 'Play')
   // coach: play, toggle a step, change the tempo
   const coach = page.getByRole('status', { name: 'Getting started' })
   await expect(coach).toContainText('STEP 1 OF 3')
@@ -664,6 +676,7 @@ test('piano roll writes a melody and a bass line in key, quantize strength is ad
 test('mix assistant glues the drums into a bus and the song builder lays out sections with markers', async ({
   page,
 }) => {
+  await openScreen(page, 'Mix')
   await page.getByRole('button', { name: 'Assist', exact: true }).click()
   await page.getByRole('menuitem', { name: /Glue the drums/ }).click()
   await expect(page.locator('.track-library button')).toHaveCount(5)
@@ -673,6 +686,7 @@ test('mix assistant glues the drums into a bus and the song builder lays out sec
   await page.getByRole('menuitem', { name: /Loudness for streaming/ }).click()
   await expect(page.locator('.notice-toast')).toContainText('limiter')
   // song builder
+  await openScreen(page, 'Song')
   await page.getByRole('button', { name: 'Build song' }).click()
   await page.getByLabel('Song structure').selectOption('pop')
   await page.getByRole('button', { name: 'Build', exact: true }).click()
@@ -704,6 +718,7 @@ test('packs install kits and patches into the library, a file lands on one pad o
   await expect(page.locator('.library-item.kind-kit')).toHaveCount(2)
   await expect(page.locator('.library-item.kind-synth')).toHaveCount(3)
   // own sample on pad 2 of the Kick track
+  await openScreen(page, 'Sound')
   await page.getByRole('button', { name: 'Pad 2', exact: true }).click()
   await page.evaluate(async () => {
     const { encodeWav } = await import('/src/audio/wav.ts')
@@ -747,6 +762,7 @@ test('a recorded clip can follow the tempo and still exports', async ({ page }) 
   await expect(page.locator('.position small')).toContainText('AUDIO RECORDING', { timeout: 10000 })
   await page.waitForTimeout(1500)
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await openScreen(page, 'Song')
   await page.locator('.clip-audio').click()
   await expect(page.getByRole('tab', { name: 'Audio clip' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('spinbutton', { name: 'Source BPM' })).toHaveValue('92')

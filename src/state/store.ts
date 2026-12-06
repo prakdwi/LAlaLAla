@@ -8,6 +8,9 @@ import type { ChordVoicing } from './scale'
 enablePatches()
 type Command = { label: string; forward: Patch[]; backward: Patch[]; key?: string; time: number }
 export type EditorKind = 'auto' | 'sequencer' | 'piano' | 'audio' | 'automation'
+/** the device shows one screen at a time: play (pads, keys, grid), sound, song, mix */
+export type Screen = 'play' | 'sound' | 'song' | 'mix'
+export const SCREENS: Screen[] = ['play', 'sound', 'song', 'mix']
 
 export type StudioState = {
   project: Project
@@ -58,6 +61,10 @@ export type StudioState = {
   backupDue: boolean
   /** first-run coach: which step the user is on, -1 when hidden */
   tourStep: number
+  /** which device screen is lit */
+  screen: Screen
+  /** the files drawer (projects, tracks, library, patterns) is open on narrow layouts */
+  drawer: boolean
   edit: (label: string, change: (project: Draft<Project>) => void, key?: string) => void
   undo: () => void
   redo: () => void
@@ -70,6 +77,22 @@ function readPreference(key: string, fallback: boolean) {
     return stored === null ? fallback : stored === 'true'
   } catch {
     return fallback
+  }
+}
+function readScreen(): Screen {
+  try {
+    const stored = localStorage.getItem('lalala-screen') as Screen | null
+    return stored && SCREENS.includes(stored) ? stored : 'play'
+  } catch {
+    return 'play'
+  }
+}
+export function setScreen(screen: Screen) {
+  useStudio.setState({ screen, drawer: false })
+  try {
+    localStorage.setItem('lalala-screen', screen)
+  } catch {
+    /* preference is per-session only */
   }
 }
 export function setScaleLock(enabled: boolean) {
@@ -123,6 +146,8 @@ export const useStudio = create<StudioState>((set, get) => ({
   clockKind: 'interval',
   backupDue: false,
   tourStep: -1,
+  screen: readScreen(),
+  drawer: false,
   edit: (label, change, key) => {
     const state = get()
     const [project, forward, backward] = produceWithPatches(state.project, draft => {

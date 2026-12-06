@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   GraduationCap,
   FlaskConical,
@@ -9,11 +9,15 @@ import {
   Download,
   FileJson,
   FolderOpen,
+  Grid2X2,
   Headphones,
   Keyboard,
   Layers,
+  LayoutTemplate,
   HardDriveDownload,
   Sparkles,
+  SlidersHorizontal,
+  Sparkle,
   TriangleAlert,
   Mic,
   Music2,
@@ -23,8 +27,11 @@ import {
   Trash2,
   Undo2,
   Upload,
+  Vibrate,
+  Volume2,
   Waves,
   X,
+  Zap,
 } from 'lucide-react'
 import { PadGrid } from './components/PadGrid'
 import { WaveformEditor } from './components/WaveformEditor'
@@ -43,9 +50,10 @@ import { AutomationEditor } from './components/AutomationEditor'
 import { SynthPanel } from './components/SynthPanel'
 import { KeyboardPiano } from './components/KeyboardPiano'
 import { IconButton } from './components/Controls'
-import { notify, reportError, useStudio, type EditorKind } from './state/store'
+import { notify, reportError, SCREENS, setScreen, useStudio, type EditorKind, type Screen } from './state/store'
 import {
   addClip,
+  addTrack,
   armInput,
   deleteClip,
   padKeys,
@@ -57,6 +65,7 @@ import {
   toggleMetronome,
   toggleRecord,
 } from './state/actions'
+import { feel, haptic, installFeel, setFeel, watchFeel } from './ui/feel'
 import { hitPad, stopRepeat } from './state/mpc'
 import { keyOff, keyOn, releaseKeys } from './state/performance'
 import { markBackedUp, snoozeBackup, watchBackup } from './state/backup'
@@ -83,6 +92,7 @@ import type { TrackKind } from './state/types'
 import './studio.css'
 import './hardware.css'
 import './daw.css'
+import './device.css'
 
 const KIND_ICON: Record<TrackKind, typeof AudioLines> = {
   drums: AudioLines,
@@ -90,6 +100,63 @@ const KIND_ICON: Record<TrackKind, typeof AudioLines> = {
   synth: Waves,
   audio: Mic,
   bus: Layers,
+}
+const KIND_NAME: Record<TrackKind, string> = {
+  drums: 'Drum sampler',
+  keys: 'Pitched sampler',
+  synth: 'Synthesizer',
+  audio: 'Audio track',
+  bus: 'Bus (group / send)',
+}
+const KIND_BLURB: Record<TrackKind, string> = {
+  drums: '16 pads, one sample chopped across them',
+  keys: 'one sample played on the keyboard',
+  synth: 'two oscillators, filter, presets',
+  audio: 'record a microphone or line-in',
+  bus: 'group tracks or share a reverb',
+}
+const SCREEN_INFO: Record<Screen, { label: string; icon: typeof Grid2X2; blurb: string }> = {
+  play: { label: 'Play', icon: Grid2X2, blurb: 'pads, keys and the grid' },
+  sound: { label: 'Sound', icon: Waves, blurb: 'shape the selected sound' },
+  song: { label: 'Song', icon: LayoutTemplate, blurb: 'arrange loops into a track' },
+  mix: { label: 'Mix', icon: SlidersHorizontal, blurb: 'levels, pan and effects' },
+}
+
+/** one plain sentence per screen, read off the help LCD */
+function screenHint(screen: Screen, kind: TrackKind, hasClip: boolean) {
+  switch (screen) {
+    case 'play':
+      if (kind === 'drums')
+        return 'Tap the pads (keys 1-4 Q-R A-F Z-V). Click a square in the grid to place a hit; right-click it for how hard. Space plays the loop.'
+      if (kind === 'keys' || kind === 'synth')
+        return hasClip
+          ? 'Click in the piano roll to add notes, drag to move them. In key keeps every note in tune. Space plays.'
+          : 'Play the keys (A-L, W-P; Z and X change octave). Press New MIDI clip to write notes, or let the grid trigger the root note.'
+      if (kind === 'audio')
+        return 'Arm the microphone, press REC, then SONG. The recording lands as a clip you can trim.'
+      return 'A bus collects other tracks. Send them here from the Mix screen and put a shared reverb on it.'
+    case 'sound':
+      return kind === 'synth'
+        ? 'Pick a preset, then drag the knobs up or down to shape it. Add an effect at the bottom.'
+        : kind === 'drums' || kind === 'keys'
+          ? 'Pick a pad, trim its slice in the waveform, drag the knobs. Load a file or chop a new sample.'
+          : 'Effects for this track live here. Add one, then drag its knobs.'
+    case 'song':
+      return 'Double-click a lane to drop the pattern, or press Build song for a whole structure. Drag clips to move, drag their right edge to resize. Click the ruler to jump.'
+    case 'mix':
+      return 'Balance the tracks with the faders. M mutes, S solos. Assist does common mixing moves in one click.'
+  }
+}
+
+function useFeel() {
+  const [, bump] = useState(0)
+  useEffect(() => {
+    const unwatch = watchFeel(() => bump(value => value + 1))
+    return () => {
+      unwatch()
+    }
+  }, [])
+  return feel
 }
 
 function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; navigate: (path: string) => void }) {
@@ -102,13 +169,19 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
   const [projectMenu, setProjectMenu] = useState(false)
   const [starter, setStarter] = useState<'welcome' | 'picker' | ''>(() => (welcomeSeen() ? '' : 'welcome'))
   const [supportNote, setSupportNote] = useState(support.missing.length > 0 && support.browser !== 'chromium')
+  const [feelMenu, setFeelMenu] = useState(false)
+  const [addMenu, setAddMenu] = useState(false)
+  const [booted, setBooted] = useState(false)
   const importInput = useRef<HTMLInputElement>(null)
   const heldKeys = useRef(new Set<string>())
+  const prefs = useFeel()
 
   useEffect(() => {
     void initializeSession()
     const unwatch = watchPersistence()
     const unwatchBackup = watchBackup()
+    const uninstallFeel = installFeel()
+    const bootTimer = setTimeout(() => setBooted(true), 1500)
     let frame = 0
     const animate = () => {
       const now = performance.now()
@@ -173,7 +246,13 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
         return
       }
       if (event.key === 'Escape') {
-        useStudio.setState({ showShortcuts: false, selectedClipId: '' })
+        useStudio.setState({ showShortcuts: false, selectedClipId: '', drawer: false })
+        return
+      }
+      if (event.shiftKey && /^Digit[1-4]$/.test(event.code)) {
+        event.preventDefault()
+        setScreen(SCREENS[Number(event.code.slice(5)) - 1])
+        haptic('press')
         return
       }
       if (event.repeat) return
@@ -247,6 +326,8 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
     return () => {
       unwatch()
       unwatchBackup()
+      uninstallFeel()
+      clearTimeout(bootTimer)
       cancelAnimationFrame(frame)
       window.removeEventListener('keydown', keydown)
       window.removeEventListener('keyup', keyup)
@@ -353,8 +434,221 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
     { id: 'automation', label: 'Automation', available: clip?.kind === 'automation' },
   ]
 
+  const screen = state.screen
+  const Icon = KIND_ICON[track.kind]
+  const hint = screenHint(screen, track.kind, Boolean(clip && clip.kind === 'midi'))
+  const editorBlock = (
+    <>
+      <div className="editor-tabs" role="tablist">
+        {editors
+          .filter(item => item.available)
+          .map(item => (
+            <button
+              key={item.id}
+              role="tab"
+              aria-selected={editor === item.id}
+              className={editor === item.id ? 'selected' : ''}
+              onClick={() => useStudio.setState({ editor: item.id })}
+            >
+              {item.label}
+            </button>
+          ))}
+        {clip?.kind === 'pattern' && <span className="eyebrow">Editing pattern clip "{clip.name}"</span>}
+        {!clip && track.kind !== 'drums' && track.kind !== 'bus' && (
+          <button
+            className="add-clip"
+            onClick={() =>
+              addClip(
+                track.kind === 'audio' ? 'pattern' : 'midi',
+                state.selectedLaneId,
+                Math.max(0, state.positionBeats),
+                { trackId: track.id },
+              )
+            }
+            disabled={track.kind === 'audio'}
+          >
+            <Plus size={13} />
+            {track.kind === 'audio' ? 'Arm input and record to add audio' : `New MIDI clip for ${track.name}`}
+          </button>
+        )}
+      </div>
+      {editor === 'piano' && clip?.kind === 'midi' ? (
+        <PianoRoll clip={clip} />
+      ) : editor === 'audio' && clip?.kind === 'audio' ? (
+        <AudioClipEditor clip={clip} />
+      ) : editor === 'automation' && clip?.kind === 'automation' ? (
+        <AutomationEditor clip={clip} />
+      ) : (
+        <StepSequencer />
+      )}
+    </>
+  )
+  const audioPanel = (
+    <section className="pads-section audio-track-panel" aria-label="Audio track">
+      <div className="section-heading">
+        <h2>
+          <Mic size={15} />
+          Audio track
+        </h2>
+        <span className="tag">{state.inputArmed ? 'ARMED' : 'IDLE'}</span>
+      </div>
+      <div className="audio-track-body">
+        <p>
+          Arm the input, press REC, then SONG. A count-in runs if one is set. Recording stops with the transport and
+          lands as a clip on this track.
+        </p>
+        <div className="inline-actions">
+          <button
+            className={`toggle ${state.inputArmed ? 'on armed' : ''}`}
+            onClick={() => void armInput(!state.inputArmed)}
+          >
+            <Mic size={13} />
+            {state.inputArmed ? 'Disarm input' : 'Arm microphone'}
+          </button>
+          {state.inputDevices.length > 1 && (
+            <select
+              aria-label="Input device"
+              value={state.inputDeviceId}
+              onChange={event => {
+                useStudio.setState({ inputDeviceId: event.target.value })
+                if (state.inputArmed) void armInput(true)
+              }}
+            >
+              {state.inputDevices.map(device => (
+                <option key={device.id} value={device.id}>
+                  {device.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        <small>
+          Clips on this track:{' '}
+          {state.project.clips.filter(item => item.kind === 'audio' && item.trackId === track.id).length}
+        </small>
+      </div>
+    </section>
+  )
+  const busPanel = (
+    <section className="pads-section audio-track-panel" aria-label="Bus track">
+      <div className="section-heading">
+        <h2>
+          <Layers size={15} />
+          Bus
+        </h2>
+        <span className="tag">GROUP / SEND</span>
+      </div>
+      <div className="audio-track-body">
+        <p>
+          Other tracks can route their output here or send a copy of their signal. Put shared reverb, delay, or group
+          compression in this bus's effect rack.
+        </p>
+        <small>
+          Feeding tracks:{' '}
+          {state.project.tracks
+            .filter(
+              item =>
+                item.outputBusId === track.id || item.sends.some(send => send.busId === track.id && send.level > 0),
+            )
+            .map(item => item.name)
+            .join(', ') || 'none yet'}
+        </small>
+      </div>
+    </section>
+  )
+  const surface =
+    track.kind === 'drums' ? (
+      <PadGrid />
+    ) : track.kind === 'keys' || track.kind === 'synth' ? (
+      <KeyboardPiano track={track} />
+    ) : track.kind === 'audio' ? (
+      audioPanel
+    ) : (
+      busPanel
+    )
+  const selectedPad = track.pads.find(pad => pad.id === state.selectedPadId)
+  let screenBody: ReactNode
+  // the Jam room has its own pads and keys above the screens
+  const jamOwnsSurface = jamMode && (track.kind === 'drums' || track.kind === 'keys')
+  if (screen === 'play')
+    screenBody = (
+      <>
+        {editorBlock}
+        {jamOwnsSurface ? null : (
+          <div className="play-layout">
+            {surface}
+            {!jamMode && (
+              <aside className="now-card lcd" aria-label="Selected sound">
+                <span className="eyebrow">
+                  NOW <b>/</b> {String(state.project.tracks.indexOf(track) + 1).padStart(2, '0')}
+                </span>
+                <strong>
+                  <Icon size={15} /> {track.name}
+                </strong>
+                <small>
+                  {track.kind === 'drums' && selectedPad
+                    ? `Pad ${track.pads.indexOf(selectedPad) + 1}: ${selectedPad.name || 'slice'}`
+                    : KIND_NAME[track.kind]}
+                </small>
+                <div className="now-actions">
+                  <button onClick={() => setScreen('sound')}>
+                    <Waves size={13} />
+                    Edit this sound
+                  </button>
+                  <button onClick={() => setScreen('song')}>
+                    <LayoutTemplate size={13} />
+                    Arrange the song
+                  </button>
+                </div>
+              </aside>
+            )}
+          </div>
+        )}
+      </>
+    )
+  else if (screen === 'sound')
+    screenBody = (
+      <>
+        <div className={`sampler-layout ${jamOwnsSurface ? 'single' : ''}`}>
+          {track.kind === 'drums' || track.kind === 'keys' ? (
+            <>
+              {jamOwnsSurface ? null : track.kind === 'drums' ? <PadGrid /> : <KeyboardPiano track={track} />}
+              <WaveformEditor key={track.sampleBufferId + track.id} />
+            </>
+          ) : track.kind === 'synth' ? (
+            <>
+              <KeyboardPiano track={track} />
+              <SynthPanel track={track} />
+            </>
+          ) : (
+            <>
+              {surface}
+              <EffectRack />
+            </>
+          )}
+        </div>
+        {(track.kind === 'drums' || track.kind === 'keys' || track.kind === 'synth') && <EffectRack />}
+      </>
+    )
+  else if (screen === 'song')
+    screenBody = (
+      <>
+        <Timeline />
+        {editorBlock}
+      </>
+    )
+  else
+    screenBody = (
+      <div className="bottom-layout">
+        <div className="arrangement-column">
+          <EffectRack />
+        </div>
+        <Mixer />
+      </div>
+    )
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell device ${booted ? 'booted' : 'booting'} ${state.drawer ? 'drawer-open' : ''}`}>
       <header className="app-header">
         <a
           className="brand"
@@ -369,7 +663,7 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
           </span>
           La La La La<span className="beta">{learnMode ? 'LEARN' : labMode ? 'LAB' : jamMode ? 'JAM' : 'STUDIO'}</span>
         </a>
-        <nav>
+        <nav className="nav-rocker">
           <a
             href="/"
             className={view === 'studio' ? 'active' : ''}
@@ -416,6 +710,51 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
           </a>
         </nav>
         <div className="header-right">
+          <div className="export-container">
+            <button
+              className="shortcut-button feel-button"
+              onClick={() => setFeelMenu(!feelMenu)}
+              aria-expanded={feelMenu}
+              title="Feel: vibration, click sounds and animations"
+            >
+              <Vibrate size={13} />
+              Feel
+            </button>
+            {feelMenu && (
+              <div className="export-menu feel-menu" role="menu" aria-label="Feel settings">
+                <button
+                  role="menuitemcheckbox"
+                  aria-checked={prefs.vibrate}
+                  onClick={() => setFeel({ vibrate: !prefs.vibrate })}
+                >
+                  <Vibrate size={14} />
+                  Vibration
+                  <i className={`menu-led ${prefs.vibrate ? 'on' : ''}`} />
+                </button>
+                <button
+                  role="menuitemcheckbox"
+                  aria-checked={prefs.clicks}
+                  onClick={() => setFeel({ clicks: !prefs.clicks })}
+                >
+                  <Volume2 size={14} />
+                  Click sounds
+                  <i className={`menu-led ${prefs.clicks ? 'on' : ''}`} />
+                </button>
+                <button
+                  role="menuitemcheckbox"
+                  aria-checked={prefs.motion}
+                  onClick={() => setFeel({ motion: !prefs.motion })}
+                >
+                  <Zap size={14} />
+                  Animations
+                  <i className={`menu-led ${prefs.motion ? 'on' : ''}`} />
+                </button>
+                <small>
+                  Vibration works on phones and some laptops. Clicks come from the device, never your export.
+                </small>
+              </div>
+            )}
+          </div>
           <button
             className="shortcut-button"
             onClick={() => useStudio.setState({ showShortcuts: true })}
@@ -443,13 +782,16 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
             <i />
             LOCAL ONLY
           </span>
-          <span className="audio-badge">WEB AUDIO</span>
+          <span className="power-led" title="Power">
+            <i />
+            PWR
+          </span>
         </div>
       </header>
       <div className="workspace">
-        <aside className="sidebar">
+        <aside className="sidebar files-rail" aria-label="Files">
           <div className="workspace-label">
-            WORKSPACE
+            FILES
             <div className="export-container">
               <IconButton title="Project actions" onClick={() => setProjectMenu(!projectMenu)}>
                 <FolderOpen size={14} />
@@ -498,7 +840,6 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
                   </button>
                   <button
                     role="menuitem"
-                    disabled={state.projects.length <= 1 && false}
                     onClick={() => {
                       setProjectMenu(false)
                       if (confirm(`Delete "${state.project.name}"? This cannot be undone.`))
@@ -544,40 +885,6 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
               </div>
             </>
           )}
-          <div className="library-heading">
-            TRACKS <span>{String(state.project.tracks.length).padStart(2, '0')}</span>
-          </div>
-          <div className="track-library">
-            {state.project.tracks.map((item, index) => {
-              const Icon = KIND_ICON[item.kind]
-              const buffer = engine.buffers.get(item.sampleBufferId)
-              return (
-                <button
-                  className={state.selectedTrackId === item.id ? 'active' : ''}
-                  onClick={() => selectTrack(item)}
-                  key={item.id}
-                  style={{ '--track-color': item.color } as React.CSSProperties}
-                >
-                  <Icon size={17} />
-                  <span>
-                    {item.name}
-                    <small>
-                      {item.kind === 'drums'
-                        ? buffer
-                          ? `${buffer.duration.toFixed(2)}s / 16 pads`
-                          : 'Loading audio'
-                        : item.kind === 'keys'
-                          ? buffer
-                            ? `${buffer.duration.toFixed(2)}s sample`
-                            : 'Loading audio'
-                          : item.kind.toUpperCase()}
-                    </small>
-                  </span>
-                  <b>{String(index + 1).padStart(2, '0')}</b>
-                </button>
-              )
-            })}
-          </div>
           <LibraryPanel onOpenLab={() => navigate('/lab')} />
           <div className="library-heading">
             PATTERNS <span>{String(state.project.patterns.length).padStart(2, '0')}</span>
@@ -609,37 +916,57 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
               <span className="local-dot" />
               ALL SYSTEMS LOCAL
             </div>
-            <span>La La La La / Studio 02</span>
+            <span>La La La La / Studio 03</span>
           </div>
         </aside>
+        {state.drawer && <div className="drawer-scrim" onClick={() => useStudio.setState({ drawer: false })} />}
         <main>
           <div className="project-toolbar">
-            <div>
-              <div className="eyebrow">
-                STUDIO SESSION <span>/</span> {state.projects.length} PROJECT{state.projects.length === 1 ? '' : 'S'}{' '}
-                SAVED
+            <div className="main-lcd lcd" aria-live="polite">
+              <div className="lcd-boot" aria-hidden="true">
+                <span>LA LA LA LA</span>
+                <span>STUDIO 03 / WEB AUDIO</span>
+                <span>LOADING SESSION ...</span>
+                <span>READY</span>
               </div>
-              <input
-                className="project-name"
-                aria-label="Project name"
-                value={state.project.name}
-                maxLength={60}
-                onChange={event =>
-                  state.edit(
-                    'Rename project',
-                    draft => {
-                      draft.name = event.target.value
-                    },
-                    'name',
-                  )
-                }
-              />
-              <span className="save-status">
-                <Check size={12} />
-                {state.saveStatus}
-              </span>
+              <div className="lcd-live">
+                <div className="eyebrow">
+                  {jamMode ? 'JAM ROOM' : labMode ? 'SOUND LAB' : 'STUDIO'} <span>/</span> {state.projects.length}{' '}
+                  PROJECT
+                  {state.projects.length === 1 ? '' : 'S'} <span>/</span> {keyName(state.project.key).toUpperCase()}{' '}
+                  <span>/</span> {state.project.bpm} BPM
+                </div>
+                <input
+                  className="project-name"
+                  aria-label="Project name"
+                  value={state.project.name}
+                  maxLength={60}
+                  onChange={event =>
+                    state.edit(
+                      'Rename project',
+                      draft => {
+                        draft.name = event.target.value
+                      },
+                      'name',
+                    )
+                  }
+                />
+                <span className="save-status">
+                  <Check size={12} />
+                  {state.saveStatus}
+                </span>
+              </div>
             </div>
             <div className="project-actions">
+              <button
+                className="drawer-button"
+                onClick={() => useStudio.setState({ drawer: !state.drawer })}
+                aria-expanded={state.drawer}
+                title="Projects, library and patterns"
+              >
+                <FolderOpen size={15} />
+                Files
+              </button>
               <IconButton
                 title="Undo"
                 disabled={!state.past.length}
@@ -675,6 +1002,7 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
                   className="export-button"
                   disabled={!state.ready || Boolean(exporting)}
                   onClick={() => setExportMenu(!exportMenu)}
+                  aria-expanded={exportMenu}
                 >
                   <Download size={15} />
                   {exporting || 'Export'}
@@ -682,25 +1010,35 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
                 </button>
                 {exportMenu && (
                   <div className="export-menu" role="menu">
-                    <button role="menuitem" onClick={() => void exportWav()}>
-                      <Download size={15} />
-                      Render song as WAV
-                    </button>
                     <button role="menuitem" onClick={() => void exportMp3()}>
                       <Download size={15} />
-                      Render song as MP3
+                      <span>
+                        Render song as MP3 <small>share it anywhere</small>
+                      </span>
+                    </button>
+                    <button role="menuitem" onClick={() => void exportWav()}>
+                      <Download size={15} />
+                      <span>
+                        Render song as WAV <small>best quality</small>
+                      </span>
                     </button>
                     <button role="menuitem" onClick={() => void exportStems()}>
                       <Layers size={15} />
-                      Export stems (ZIP of WAVs)
+                      <span>
+                        Export stems (ZIP of WAVs) <small>one file per track</small>
+                      </span>
                     </button>
                     <button role="menuitem" onClick={() => void exportBundleZip()}>
                       <Package size={15} />
-                      Export project bundle (ZIP with audio)
+                      <span>
+                        Export project bundle (ZIP with audio) <small>a full backup</small>
+                      </span>
                     </button>
                     <button role="menuitem" onClick={exportJson}>
                       <FileJson size={15} />
-                      Export project JSON
+                      <span>
+                        Export project JSON <small>settings only</small>
+                      </span>
                     </button>
                     <small>JSON holds settings only; the bundle includes your samples and recordings.</small>
                   </div>
@@ -740,166 +1078,122 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
           {jamMode && state.ready && <JamPanel openStudio={() => navigate('/')} />}
           {!labMode && (
             <>
-              <Transport />
-              <Timeline />
-              <div className="editor-tabs" role="tablist">
-                {editors
-                  .filter(item => item.available)
-                  .map(item => (
-                    <button
-                      key={item.id}
-                      role="tab"
-                      aria-selected={editor === item.id}
-                      className={editor === item.id ? 'selected' : ''}
-                      onClick={() => useStudio.setState({ editor: item.id })}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                {clip?.kind === 'pattern' && <span className="eyebrow">Editing pattern clip "{clip.name}"</span>}
-                {!clip && track.kind !== 'drums' && track.kind !== 'bus' && (
-                  <button
-                    className="add-clip"
-                    onClick={() =>
-                      addClip(
-                        track.kind === 'audio' ? 'pattern' : 'midi',
-                        state.selectedLaneId,
-                        Math.max(0, state.positionBeats),
-                        { trackId: track.id },
-                      )
-                    }
-                    disabled={track.kind === 'audio'}
-                  >
-                    <Plus size={13} />
-                    {track.kind === 'audio' ? 'Arm input and record to add audio' : `New MIDI clip for ${track.name}`}
+              <div className="track-strip-wrap">
+                <div className="track-library track-strip" role="group" aria-label="Tracks">
+                  {state.project.tracks.map((item, index) => {
+                    const TrackIcon = KIND_ICON[item.kind]
+                    const buffer = engine.buffers.get(item.sampleBufferId)
+                    return (
+                      <button
+                        className={state.selectedTrackId === item.id ? 'active' : ''}
+                        onClick={() => selectTrack(item)}
+                        key={item.id}
+                        style={{ '--track-color': item.color } as React.CSSProperties}
+                        title={`${KIND_NAME[item.kind]}: ${KIND_BLURB[item.kind]}`}
+                      >
+                        <i className="track-led" />
+                        <b>{String(index + 1).padStart(2, '0')}</b>
+                        <TrackIcon size={15} />
+                        <span>
+                          {item.name}
+                          <small>
+                            {item.kind === 'drums'
+                              ? buffer
+                                ? `${buffer.duration.toFixed(2)}s / 16 pads`
+                                : 'Loading audio'
+                              : item.kind === 'keys'
+                                ? buffer
+                                  ? `${buffer.duration.toFixed(2)}s sample`
+                                  : 'Loading audio'
+                                : item.kind.toUpperCase()}
+                          </small>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="export-container">
+                  <button className="add-track" onClick={() => setAddMenu(!addMenu)} aria-expanded={addMenu}>
+                    <Plus size={14} />
+                    Add track
                   </button>
-                )}
-              </div>
-              {editor === 'piano' && clip?.kind === 'midi' ? (
-                <PianoRoll clip={clip} />
-              ) : editor === 'audio' && clip?.kind === 'audio' ? (
-                <AudioClipEditor clip={clip} />
-              ) : editor === 'automation' && clip?.kind === 'automation' ? (
-                <AutomationEditor clip={clip} />
-              ) : (
-                <StepSequencer />
-              )}
-              {jamMode && (track.kind === 'drums' || track.kind === 'keys') ? null : (
-                <div className="sampler-layout">
-                  {track.kind === 'drums' && <PadGrid />}
-                  {(track.kind === 'keys' || track.kind === 'synth') && <KeyboardPiano track={track} />}
-                  {track.kind === 'audio' && (
-                    <section className="pads-section audio-track-panel" aria-label="Audio track">
-                      <div className="section-heading">
-                        <h2>
-                          <Mic size={15} />
-                          Audio track
-                        </h2>
-                        <span className="tag">{state.inputArmed ? 'ARMED' : 'IDLE'}</span>
-                      </div>
-                      <div className="audio-track-body">
-                        <p>
-                          Arm the input, press record, then play. A count-in runs if one is set. Recording stops with
-                          the transport and lands as a clip on this track.
-                        </p>
-                        <div className="inline-actions">
+                  {addMenu && (
+                    <div className="export-menu add-menu" role="menu" aria-label="Track kinds">
+                      {(['drums', 'keys', 'synth', 'audio', 'bus'] as TrackKind[]).map(kind => {
+                        const KindIcon = KIND_ICON[kind]
+                        return (
                           <button
-                            className={`toggle ${state.inputArmed ? 'on armed' : ''}`}
-                            onClick={() => void armInput(!state.inputArmed)}
+                            key={kind}
+                            role="menuitem"
+                            onClick={() => {
+                              addTrack(kind)
+                              setAddMenu(false)
+                              setScreen('play')
+                            }}
                           >
-                            <Mic size={13} />
-                            {state.inputArmed ? 'Disarm input' : 'Arm microphone'}
+                            <KindIcon size={14} />
+                            <span>
+                              {KIND_NAME[kind]} <small>{KIND_BLURB[kind]}</small>
+                            </span>
                           </button>
-                          {state.inputDevices.length > 1 && (
-                            <select
-                              aria-label="Input device"
-                              value={state.inputDeviceId}
-                              onChange={event => {
-                                useStudio.setState({ inputDeviceId: event.target.value })
-                                if (state.inputArmed) void armInput(true)
-                              }}
-                            >
-                              {state.inputDevices.map(device => (
-                                <option key={device.id} value={device.id}>
-                                  {device.label}
-                                </option>
-                              ))}
-                            </select>
-                          )}
-                        </div>
-                        <small>
-                          Clips on this track:{' '}
-                          {
-                            state.project.clips.filter(item => item.kind === 'audio' && item.trackId === track.id)
-                              .length
-                          }
-                        </small>
-                      </div>
-                    </section>
-                  )}
-                  {track.kind === 'bus' && (
-                    <section className="pads-section audio-track-panel" aria-label="Bus track">
-                      <div className="section-heading">
-                        <h2>
-                          <Layers size={15} />
-                          Bus
-                        </h2>
-                        <span className="tag">GROUP / SEND</span>
-                      </div>
-                      <div className="audio-track-body">
-                        <p>
-                          Other tracks can route their output here or send a copy of their signal. Put shared reverb,
-                          delay, or group compression in this bus's effect rack.
-                        </p>
-                        <small>
-                          Feeding tracks:{' '}
-                          {state.project.tracks
-                            .filter(
-                              item =>
-                                item.outputBusId === track.id ||
-                                item.sends.some(send => send.busId === track.id && send.level > 0),
-                            )
-                            .map(item => item.name)
-                            .join(', ') || 'none yet'}
-                        </small>
-                      </div>
-                    </section>
-                  )}
-                  {track.kind === 'synth' ? (
-                    <SynthPanel track={track} />
-                  ) : track.kind === 'drums' || track.kind === 'keys' ? (
-                    <WaveformEditor key={track.sampleBufferId + track.id} />
-                  ) : (
-                    <EffectRack />
+                        )
+                      })}
+                    </div>
                   )}
                 </div>
-              )}
-              <div className="bottom-layout">
-                <div className="arrangement-column">
-                  {track.kind === 'audio' || track.kind === 'bus' ? <Mixer /> : <EffectRack />}
-                </div>
-                {track.kind !== 'audio' && track.kind !== 'bus' && <Mixer />}
               </div>
-              <footer className="studio-footer">
-                <span>
-                  <i />
-                  {state.ready ? 'SESSION READY' : 'LOADING SESSION'}
-                </span>
-                <span>
-                  {keyName(state.project.key).toUpperCase()} <b>/</b> {state.project.bpm} BPM
-                </span>
-                <span>
-                  CLIENT-SIDE AUDIO <b>/</b> NO CLOUD
-                </span>
-                <span>LA LA LA LA v0.2</span>
-              </footer>
+              <nav className="mode-strip" aria-label="Screens">
+                {SCREENS.map((id, index) => {
+                  const info = SCREEN_INFO[id]
+                  const ModeIcon = info.icon
+                  return (
+                    <button
+                      key={id}
+                      className={`mode-button ${screen === id ? 'lit' : ''}`}
+                      aria-pressed={screen === id}
+                      onClick={() => setScreen(id)}
+                      title={`${info.label}: ${info.blurb} (Shift+${index + 1})`}
+                    >
+                      <i className="mode-led" />
+                      <ModeIcon size={16} />
+                      <span>
+                        {info.label}
+                        <small>{info.blurb}</small>
+                      </span>
+                    </button>
+                  )
+                })}
+                <div className="help-lcd lcd" role="note">
+                  <Sparkle size={12} />
+                  <span key={screen + track.kind}>{hint}</span>
+                </div>
+              </nav>
+              <div className="screen" key={screen} data-screen={screen}>
+                {screenBody}
+              </div>
+              <div className="transport-dock">
+                <Transport />
+                <footer className="studio-footer">
+                  <span>
+                    <i />
+                    {state.ready ? 'SESSION READY' : 'LOADING SESSION'}
+                  </span>
+                  <span>
+                    {keyName(state.project.key).toUpperCase()} <b>/</b> {state.project.bpm} BPM
+                  </span>
+                  <span>
+                    CLIENT-SIDE AUDIO <b>/</b> NO CLOUD
+                  </span>
+                  <span>LA LA LA LA v0.3</span>
+                </footer>
+              </div>
             </>
           )}
         </main>
       </div>
       {state.showShortcuts && <Shortcuts onClose={() => useStudio.setState({ showShortcuts: false })} />}
       {starter && state.ready && <StarterPicker mode={starter} onClose={() => setStarter('')} />}
-      {!starter && view === 'studio' && <Coach navigate={navigate} />}
+      {!starter && view === 'studio' && <Coach navigate={navigate} onExport={() => setExportMenu(true)} />}
     </div>
   )
 }
@@ -917,6 +1211,7 @@ function Shortcuts({ onClose }: { onClose: () => void }) {
     ['Delete', 'Delete selected clip or note'],
     ['Ctrl/Cmd+Z, Shift+Z', 'Undo / redo'],
     ['+ / -', 'Zoom timeline'],
+    ['Shift+1 2 3 4', 'Screens: Play, Sound, Song, Mix'],
     ['Shift+drag ruler', 'Set loop region'],
     ['Double-click lane', 'Add the current pattern as a clip'],
     ['Key / In key', 'Set the song key in the transport; In key snaps notes to it'],
