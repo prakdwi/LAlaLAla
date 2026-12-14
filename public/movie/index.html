@@ -2,27 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Subtitled</title>
+    <meta name="theme-color" content="#0a0a0c" />
     <meta
       name="description"
       content="Drop a photo, write a line, and get it back as a movie still with real subtitle styling."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=VT323&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@700;800&family=Playfair+Display:ital,wght@0,500;1,500&family=VT323&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --bg: #0b0b0d;
-        --bg2: #141418;
-        --card: #18181d;
-        --line: #2a2a33;
-        --text: #f1f1f3;
-        --muted: #8b8b97;
-        --accent: #ffcf3f;
-        --radius: 14px;
+        --bg: #0a0a0c;
+        --bg2: #121216;
+        --card: #17171c;
+        --card2: #1d1d24;
+        --line: #26262e;
+        --line2: #34343f;
+        --text: #f3f3f5;
+        --muted: #8e8e9a;
+        --dim: #5b5b67;
+        --accent: #ffd23f;
+        --accent2: #ff8a3d;
+        --radius: 16px;
       }
       * {
         box-sizing: border-box;
@@ -33,8 +38,8 @@
       }
       body {
         background:
-          radial-gradient(900px 500px at 10% -10%, rgba(255, 207, 63, 0.08), transparent 60%),
-          radial-gradient(700px 400px at 110% 0%, rgba(90, 140, 255, 0.07), transparent 60%), var(--bg);
+          radial-gradient(1100px 600px at 20% -10%, rgba(255, 210, 63, 0.07), transparent 60%),
+          radial-gradient(900px 500px at 100% 0%, rgba(255, 138, 61, 0.06), transparent 60%), var(--bg);
         color: var(--text);
         font-family:
           Inter,
@@ -43,7 +48,8 @@
           sans-serif;
         font-size: 14px;
         min-height: 100vh;
-        padding: 22px clamp(14px, 3vw, 40px) 60px;
+        padding: 18px clamp(14px, 3vw, 36px) 90px;
+        -webkit-font-smoothing: antialiased;
       }
       button,
       input,
@@ -53,223 +59,79 @@
         color: inherit;
       }
       .wrap {
-        max-width: 1240px;
+        max-width: 1320px;
         margin: 0 auto;
       }
       header {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
-        align-items: flex-end;
+        align-items: center;
         justify-content: space-between;
-        margin-bottom: 18px;
+        margin-bottom: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand .mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: linear-gradient(145deg, var(--accent), var(--accent2));
+        display: grid;
+        place-items: center;
+        color: #111;
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: 24px;
+        letter-spacing: 1px;
+        box-shadow: 0 6px 20px rgba(255, 170, 60, 0.25);
       }
       h1 {
         font-family: 'Bebas Neue', Impact, sans-serif;
-        font-size: clamp(40px, 6vw, 64px);
+        font-size: 34px;
         letter-spacing: 2px;
-        line-height: 0.9;
+        line-height: 1;
         margin: 0;
       }
-      h1 span {
-        color: var(--accent);
-      }
-      .sub {
+      .tagline {
         color: var(--muted);
-        margin-top: 6px;
-        font-size: 13px;
+        font-size: 12.5px;
+        margin-top: 3px;
       }
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.8fr);
-        gap: 16px;
-        align-items: start;
-      }
-      @media (max-width: 860px) {
-        .layout {
-          grid-template-columns: minmax(0, 1fr);
-        }
-      }
-      .stage {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 12px;
-        position: relative;
-        min-height: 320px;
-        display: grid;
-        place-items: center;
-      }
-      .stage.drop {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(255, 207, 63, 0.25);
-      }
-      canvas {
-        max-width: 100%;
-        max-height: 78vh;
-        border-radius: 8px;
-        background: #000;
-        display: block;
-      }
-      .empty {
-        text-align: center;
-        color: var(--muted);
-        padding: 60px 20px;
-      }
-      .empty strong {
-        display: block;
-        color: var(--text);
-        font-size: 18px;
-        margin-bottom: 8px;
-      }
-      .empty .btn {
-        margin-top: 14px;
-      }
-      .panel {
-        background: var(--bg2);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      .panel h2 {
-        font-family: 'Bebas Neue', Impact, sans-serif;
-        font-size: 22px;
-        letter-spacing: 1px;
-        margin: 0;
-        color: var(--accent);
-      }
-      label.field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        font-size: 12px;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        font-weight: 600;
-      }
-      textarea,
-      select,
-      input[type='text'] {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-size: 15px;
-        text-transform: none;
-        letter-spacing: 0;
-        font-weight: 400;
-        width: 100%;
-      }
-      textarea {
-        min-height: 84px;
-        resize: vertical;
-        line-height: 1.4;
-      }
-      .styles {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .style-pick {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 10px 10px 8px;
-        text-align: left;
-        cursor: pointer;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        transition: 0.15s;
-      }
-      .style-pick:hover {
-        border-color: #44444f;
-      }
-      .style-pick.on {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 2px rgba(255, 207, 63, 0.2);
-      }
-      .style-pick .demo {
-        height: 38px;
-        border-radius: 6px;
-        background: linear-gradient(#2a2f3a, #10131a);
-        display: grid;
-        place-items: center;
-        font-size: 12px;
-        overflow: hidden;
-      }
-      .style-pick strong {
-        font-size: 13px;
-      }
-      .style-pick small {
-        color: var(--muted);
-        font-size: 11px;
-        line-height: 1.3;
-      }
-      .row {
+      .actions {
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
       }
-      .row > * {
-        flex: 1;
-      }
-      .range {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        text-transform: none;
-        letter-spacing: 0;
-      }
-      .range input {
-        flex: 1;
-        accent-color: var(--accent);
-      }
-      .range output {
-        min-width: 36px;
-        text-align: right;
-        color: var(--text);
-        font-variant-numeric: tabular-nums;
-      }
-      .check {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        color: var(--text);
-        text-transform: none;
-        letter-spacing: 0;
-        font-weight: 500;
-      }
-      .check input {
-        accent-color: var(--accent);
-        width: 16px;
-        height: 16px;
-      }
       .btn {
         background: var(--card);
-        border: 1px solid var(--line);
+        border: 1px solid var(--line2);
         padding: 10px 14px;
-        border-radius: 10px;
+        border-radius: 12px;
         font-weight: 600;
         font-size: 13px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 7px;
         cursor: pointer;
-        transition: 0.15s;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          transform 0.1s;
+        white-space: nowrap;
       }
       .btn:hover {
-        border-color: #44444f;
-        background: #1f1f26;
+        border-color: #4a4a58;
+        background: var(--card2);
+      }
+      .btn:active {
+        transform: translateY(1px);
       }
       .btn:disabled {
-        opacity: 0.4;
+        opacity: 0.35;
         cursor: not-allowed;
       }
       .btn.primary {
@@ -278,17 +140,402 @@
         color: #111;
       }
       .btn.primary:hover {
-        background: #ffd966;
+        background: #ffde73;
       }
-      .hint {
+      .btn.sm {
+        padding: 7px 11px;
+        font-size: 12px;
+        border-radius: 10px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(330px, 0.85fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .stage-col {
+        position: sticky;
+        top: 14px;
+      }
+      @media (max-width: 920px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .stage-col {
+          position: static;
+        }
+      }
+      .stage {
+        background: radial-gradient(70% 60% at 50% 40%, #1b1b22, #0d0d10 80%), #0d0d10;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px;
+        position: relative;
+        min-height: 360px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .stage.drop::after {
+        content: 'Drop it';
+        position: absolute;
+        inset: 8px;
+        border: 2px dashed var(--accent);
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: 40px;
+        letter-spacing: 3px;
+        color: var(--accent);
+        background: rgba(10, 10, 12, 0.7);
+      }
+      canvas {
+        max-width: 100%;
+        max-height: 74vh;
+        border-radius: 6px;
+        display: block;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+        cursor: ns-resize;
+        touch-action: none;
+      }
+      .stage-tip {
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+        font-size: 11px;
+        color: var(--dim);
+        pointer-events: none;
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 40px 20px;
+        max-width: 420px;
+      }
+      .empty .big {
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: 44px;
+        letter-spacing: 2px;
+        color: var(--text);
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+      .empty p {
+        margin: 0 0 18px;
+        line-height: 1.5;
+      }
+      .empty .actions {
+        justify-content: center;
+      }
+      .rail {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .step {
+        background: var(--bg2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px 16px 16px;
+      }
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .step-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--card2);
+        border: 1px solid var(--line2);
+        display: grid;
+        place-items: center;
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: 15px;
+        color: var(--accent);
+      }
+      .step h2 {
+        font-family: 'Bebas Neue', Impact, sans-serif;
+        font-size: 20px;
+        letter-spacing: 1.5px;
+        margin: 0;
+      }
+      .step-head small {
+        margin-left: auto;
+        color: var(--dim);
+        font-size: 11px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .field > span {
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        font-weight: 600;
+      }
+      textarea,
+      input[type='text'],
+      select {
+        background: var(--card);
+        border: 1px solid var(--line2);
+        border-radius: 12px;
+        padding: 11px 13px;
+        font-size: 15px;
+        width: 100%;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+      textarea:focus,
+      input[type='text']:focus,
+      select:focus {
+        border-color: var(--accent);
+      }
+      textarea {
+        min-height: 72px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+      .photo-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .thumb {
+        width: 64px;
+        height: 44px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--line2);
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+      .photo-row .meta {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      .photo-row .meta b {
+        color: var(--text);
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .pill {
+        background: var(--card);
+        border: 1px solid var(--line2);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.15s;
+      }
+      .pill:hover {
+        border-color: #4a4a58;
+      }
+      .pill.on {
+        background: var(--text);
+        color: #111;
+        border-color: var(--text);
+      }
+      .pill .swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .styles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .style-pick {
+        background: var(--card);
+        border: 1px solid var(--line2);
+        border-radius: 12px;
+        padding: 0;
+        text-align: left;
+        cursor: pointer;
+        overflow: hidden;
+        transition: 0.15s;
+        display: flex;
+        flex-direction: column;
+      }
+      .style-pick:hover {
+        border-color: #4a4a58;
+        transform: translateY(-1px);
+      }
+      .style-pick.on {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(255, 210, 63, 0.25);
+      }
+      .style-pick .demo {
+        height: 52px;
+        background:
+          radial-gradient(60% 80% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%),
+          linear-gradient(#2a3140, #0f1218);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        padding: 0 6px;
+        white-space: nowrap;
+      }
+      .style-pick .demo span {
+        display: inline-block;
+      }
+      .style-pick .label {
+        padding: 7px 10px 9px;
+      }
+      .style-pick strong {
+        font-size: 12.5px;
+        display: block;
+      }
+      .style-pick small {
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.3;
+        display: block;
+        margin-top: 2px;
+      }
+      .group-title {
+        grid-column: 1 / -1;
+        font-size: 10.5px;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        margin: 6px 0 -2px;
+      }
+      details.fine {
+        margin-top: 4px;
+      }
+      details.fine summary {
+        cursor: pointer;
         color: var(--muted);
         font-size: 12px;
+        font-weight: 600;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 0;
+      }
+      details.fine summary::before {
+        content: '▸';
+        transition: transform 0.15s;
+      }
+      details.fine[open] summary::before {
+        transform: rotate(90deg);
+      }
+      .range {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 0;
+      }
+      .range span:first-child {
+        width: 54px;
+      }
+      .range input {
+        flex: 1;
+        accent-color: var(--accent);
+      }
+      .range output {
+        min-width: 40px;
+        text-align: right;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .range select {
+        flex: 1;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .toggles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin-top: 10px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .check input {
+        accent-color: var(--accent);
+        width: 16px;
+        height: 16px;
+      }
+      .hint {
+        color: var(--dim);
+        font-size: 11.5px;
         line-height: 1.5;
+        margin: 8px 0 0;
+      }
+      .bar {
+        display: none;
+      }
+      @media (max-width: 920px) {
+        .bar {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          display: flex;
+          gap: 8px;
+          padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+          background: rgba(10, 10, 12, 0.92);
+          backdrop-filter: blur(10px);
+          border-top: 1px solid var(--line);
+          z-index: 20;
+        }
+        .bar .btn {
+          flex: 1;
+        }
+        header .actions {
+          display: none;
+        }
+        .styles {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .style-pick small {
+          display: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .styles {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
       .toast {
         position: fixed;
         left: 50%;
-        bottom: 24px;
+        bottom: 90px;
         transform: translate(-50%, 20px);
         background: var(--text);
         color: #000;
@@ -298,246 +545,536 @@
         opacity: 0;
         transition: 0.2s;
         pointer-events: none;
+        z-index: 30;
       }
       .toast.show {
         opacity: 1;
         transform: translate(-50%, 0);
       }
       footer {
-        margin-top: 24px;
-        color: var(--muted);
+        margin-top: 22px;
+        color: var(--dim);
         font-size: 12px;
-      }
-      footer a {
-        color: var(--muted);
       }
     </style>
   </head>
   <body>
     <div class="wrap">
       <header>
-        <div>
-          <h1>Sub<span>titled</span></h1>
-          <div class="sub">Drop a photo, write a line, pick the subtitle style. Everything stays in your browser.</div>
+        <div class="brand">
+          <div class="mark">ST</div>
+          <div>
+            <h1>Subtitled</h1>
+            <div class="tagline">Any photo, one line, a real subtitle. Nothing leaves your browser.</div>
+          </div>
         </div>
-        <div class="row">
-          <label class="btn">📷 Choose photo<input type="file" id="file" accept="image/*" hidden /></label>
-          <button class="btn primary" id="download" disabled>⬇ Download PNG</button>
+        <div class="actions">
+          <button class="btn" id="surprise" title="Random style and mood">🎲 Surprise me</button>
+          <button class="btn" id="copy" disabled title="Copy the image to the clipboard">⧉ Copy</button>
+          <button class="btn" id="share" disabled hidden>↗ Share</button>
+          <button class="btn primary" id="download" disabled>⬇ Download</button>
         </div>
       </header>
 
       <div class="layout">
-        <section class="stage" id="stage" aria-label="Preview">
-          <div class="empty" id="empty">
-            <strong>Drop a photo here</strong>
-            Or paste one with Ctrl+V. Phone photos, screenshots, anything.
-            <br />
-            <label class="btn">📷 Choose photo<input type="file" id="file2" accept="image/*" hidden /></label>
-          </div>
-          <canvas id="canvas" hidden aria-label="Subtitled image"></canvas>
-        </section>
+        <div class="stage-col">
+          <section class="stage" id="stage" aria-label="Preview">
+            <div class="empty" id="empty">
+              <div class="big">Drop a photo</div>
+              <p>Or paste one with Ctrl+V. Screenshots, phone photos, anything with a face or a road in it.</p>
+              <div class="actions">
+                <label class="btn primary"
+                  >📷 Choose photo<input type="file" id="file2" accept="image/*" hidden
+                /></label>
+                <button class="btn" id="sample">Try the sample still</button>
+              </div>
+            </div>
+            <canvas id="canvas" hidden aria-label="Subtitled image"></canvas>
+            <div class="stage-tip" id="stageTip" hidden>Drag up or down on the picture to move the subtitle</div>
+          </section>
+        </div>
 
-        <aside class="panel">
-          <h2>The line</h2>
-          <label class="field"
-            >Subtitle text
-            <textarea id="text" maxlength="220" placeholder="Type the line you want under the picture…">
+        <aside class="rail">
+          <section class="step">
+            <div class="step-head">
+              <span class="step-num">1</span>
+              <h2>Photo</h2>
+            </div>
+            <div class="photo-row">
+              <img class="thumb" id="thumb" alt="" hidden />
+              <div class="meta" id="photoInfo">No photo yet. Drop one on the stage, paste, or choose a file.</div>
+              <label class="btn sm">📷 Choose<input type="file" id="file" accept="image/*" hidden /></label>
+            </div>
+          </section>
+
+          <section class="step">
+            <div class="step-head">
+              <span class="step-num">2</span>
+              <h2>The line</h2>
+              <small>what they say</small>
+            </div>
+            <label class="field"
+              ><span>Subtitle</span>
+              <textarea id="text" maxlength="220" placeholder="Type the line…">
 I didn't come all this way to be reasonable.</textarea>
-          </label>
-          <label class="field"
-            >Second speaker (optional, shown as a dash line)
-            <input type="text" id="text2" maxlength="120" placeholder="— Then why did you come?" />
-          </label>
+            </label>
+            <label class="field"
+              ><span>Reply (optional, becomes a second dash line)</span>
+              <input type="text" id="text2" maxlength="140" placeholder="Then why did you come?" />
+            </label>
+          </section>
 
-          <h2>Genre mood</h2>
-          <label class="field"
-            >Sets the colour grade and the frame
-            <select id="genre">
-              <option value="none">Plain · no grade</option>
-              <option value="noir">Noir · black and white, heavy vignette</option>
-              <option value="crime">Crime · cold teal shadows, warm faces</option>
-              <option value="romance" selected>Romance · warm, soft, faded</option>
-              <option value="western">Western · dusty, sun-bleached</option>
-              <option value="scifi">Sci-fi · cyan and magenta split</option>
-              <option value="horror">Horror · green, dark corners, grain</option>
-              <option value="bollywood">Bollywood 90s · saturated, bright</option>
-              <option value="arthouse">Arthouse · muted, slightly green</option>
-            </select>
-          </label>
+          <section class="step">
+            <div class="step-head">
+              <span class="step-num">3</span>
+              <h2>The look</h2>
+              <small>style · mood · frame</small>
+            </div>
+            <div class="field"><span>Subtitle style</span></div>
+            <div class="styles" id="styles"></div>
 
-          <h2>Subtitle style</h2>
-          <div class="styles" id="styles"></div>
+            <div class="field" style="margin-top: 14px"><span>Colour mood</span></div>
+            <div class="pills" id="moods"></div>
 
-          <label class="field range"
-            >Size <input type="range" id="size" min="60" max="160" value="100" /> <output id="sizeOut">100%</output>
-          </label>
-          <label class="field range"
-            >Height <input type="range" id="pos" min="2" max="40" value="8" /> <output id="posOut">8%</output>
-          </label>
-          <label class="check"><input type="checkbox" id="bars" checked /> Letterbox (2.39:1 black bars)</label>
-          <label class="check"><input type="checkbox" id="grain" checked /> Film grain</label>
-          <label class="check"><input type="checkbox" id="credit" /> Add a corner credit</label>
-          <input type="text" id="creditText" maxlength="60" placeholder="e.g. a film by you · 1997" hidden />
+            <div class="field" style="margin-top: 14px"><span>Frame</span></div>
+            <div class="pills" id="frames"></div>
 
-          <p class="hint">
-            Tip: lines are wrapped at a real subtitle width (about 42 characters). Keep it to one thought; the best
-            subtitles are the ones you can read in two seconds.
-          </p>
+            <div class="toggles">
+              <label class="check"><input type="checkbox" id="bars" checked /> Letterbox bars</label>
+              <label class="check"><input type="checkbox" id="grain" checked /> Film grain</label>
+              <label class="check"><input type="checkbox" id="credit" /> Corner credit</label>
+            </div>
+            <input
+              type="text"
+              id="creditText"
+              maxlength="60"
+              placeholder="a film by you · 2026"
+              hidden
+              style="margin-top: 8px"
+            />
+
+            <details class="fine">
+              <summary>Fine-tune</summary>
+              <div class="range">
+                <span>Size</span><input type="range" id="size" min="60" max="170" value="100" /><output id="sizeOut"
+                  >100%</output
+                >
+              </div>
+              <div class="range">
+                <span>Height</span><input type="range" id="pos" min="2" max="70" value="8" /><output id="posOut"
+                  >8%</output
+                >
+              </div>
+              <div class="range">
+                <span>Mood</span><input type="range" id="moodAmt" min="0" max="150" value="100" /><output id="moodOut"
+                  >100%</output
+                >
+              </div>
+              <div class="range">
+                <span>Export</span>
+                <select id="format">
+                  <option value="png">PNG · lossless</option>
+                  <option value="jpeg">JPG · smaller</option>
+                </select>
+              </div>
+            </details>
+            <p class="hint">
+              Lines wrap at a real subtitle width. Keep it to one thought: the best subtitles read in two seconds.
+            </p>
+          </section>
         </aside>
       </div>
-      <footer>Nothing is uploaded: the image is drawn on a canvas in your browser and saved from there.</footer>
+      <footer>Drawn on a canvas in your browser and saved from there. No uploads, no accounts.</footer>
+    </div>
+    <div class="bar">
+      <button class="btn" id="surprise2">🎲</button>
+      <button class="btn" id="copy2" disabled>⧉ Copy</button>
+      <button class="btn primary" id="download2" disabled>⬇ Download</button>
     </div>
     <div class="toast" id="toast"></div>
 
     <script>
-      // ---------- subtitle styles ----------
-      // Each style draws text the way a particular era or format did. Sizes are relative to the
-      // image width so a phone photo and a 4K still look the same.
+      // ======================================================================
+      // Styles. Each one draws text the way a particular era, format or platform
+      // did. Sizes are fractions of the image width so every photo looks the same.
+      //   font(w)       canvas font string        fill / stroke / strokeWidth(w)
+      //   shadow        { blur, color, x, y }      box { fill, radius, padX, padY }
+      //   align         'center' | 'left'          anchor 'bottom' | 'middle'
+      //   transform     'upper' | 'lower'          spacing  letter spacing in em
+      //   extras        'vhs' | 'karaoke' | 'intertitle' | 'lyric'
+      //   demo          inline CSS for the picker card
+      // ======================================================================
       const STYLES = [
         {
           id: 'cinema',
+          group: 'Cinema and discs',
           name: 'Cinema',
-          blurb: 'White sans, thin black edge. What you see in theatres.',
+          blurb: 'White sans, thin black edge. The theatre standard.',
           font: w => `500 ${w * 0.036}px Helvetica, Arial, sans-serif`,
-          fill: '#f4f4f0',
+          fill: '#f6f6f1',
           stroke: '#000',
           strokeWidth: w => w * 0.0032,
-          shadow: { blur: 6, color: 'rgba(0,0,0,.8)', y: 2 },
-          demo: { color: '#f4f4f0', font: '600 13px Helvetica, Arial', shadow: '0 1px 2px #000, 0 0 2px #000' },
+          shadow: { blur: 6, color: 'rgba(0,0,0,.85)', y: 2 },
+          align: 'center',
+          anchor: 'bottom',
+          demo: 'color:#f6f6f1;font:600 14px Helvetica,Arial;text-shadow:0 1px 2px #000,0 0 2px #000',
         },
         {
           id: 'dvd',
+          group: 'Cinema and discs',
           name: 'DVD yellow',
-          blurb: 'Bold yellow with a hard black outline. Late-90s discs.',
+          blurb: 'Bold yellow, hard black outline. Late-90s discs.',
           font: w => `700 ${w * 0.037}px Tahoma, Verdana, sans-serif`,
           fill: '#ffe92e',
           stroke: '#000',
           strokeWidth: w => w * 0.006,
-          shadow: null,
-          demo: {
-            color: '#ffe92e',
-            font: '700 13px Tahoma, Verdana',
-            shadow: '1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000',
-          },
+          align: 'center',
+          anchor: 'bottom',
+          demo: 'color:#ffe92e;font:700 14px Tahoma,Verdana;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000',
         },
         {
           id: 'arthouse',
+          group: 'Cinema and discs',
           name: 'Arthouse',
-          blurb: 'Serif, lighter, sits in the bars. Restored classics.',
-          font: w => `400 ${w * 0.034}px Georgia, "Times New Roman", serif`,
+          blurb: 'Light serif, sits in the bars. Restored classics.',
+          font: w => `500 ${w * 0.034}px "Playfair Display", Georgia, serif`,
           fill: '#f0ead8',
-          stroke: null,
-          strokeWidth: () => 0,
           shadow: { blur: 8, color: 'rgba(0,0,0,.9)', y: 1 },
+          align: 'center',
+          anchor: 'bottom',
           inBars: true,
-          demo: { color: '#f0ead8', font: '400 14px Georgia, serif', shadow: '0 1px 4px #000' },
+          demo: "color:#f0ead8;font:500 15px 'Playfair Display',Georgia,serif;text-shadow:0 1px 4px #000",
+        },
+        {
+          id: 'hk',
+          group: 'Cinema and discs',
+          name: "Hong Kong '90s",
+          blurb: 'Squat bold white, thin outline, low in the frame.',
+          font: w => `700 ${w * 0.034}px "Arial Narrow", "Helvetica Neue", Arial, sans-serif`,
+          fill: '#ffffff',
+          stroke: '#000',
+          strokeWidth: w => w * 0.0028,
+          shadow: { blur: 0, color: '#000', x: 2, y: 2 },
+          align: 'center',
+          anchor: 'bottom',
+          spacing: 0.04,
+          squash: 0.92,
+          demo: "color:#fff;font:700 13px 'Arial Narrow',Arial;letter-spacing:.5px;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000",
+        },
+        {
+          id: 'silent',
+          group: 'Cinema and discs',
+          name: 'Silent film',
+          blurb: 'An intertitle card: ornate frame, serif italic.',
+          font: w => `italic 500 ${w * 0.04}px "Playfair Display", Georgia, serif`,
+          fill: '#e9dcc0',
+          align: 'center',
+          anchor: 'middle',
+          extras: 'intertitle',
+          demo: "color:#e9dcc0;font:italic 500 15px 'Playfair Display',Georgia,serif;border:1px solid #e9dcc0;padding:2px 8px;outline:1px solid #e9dcc0;outline-offset:2px",
         },
         {
           id: 'vhs',
+          group: 'Television',
           name: 'VHS',
-          blurb: 'Chunky, smeared, with a PLAY timecode. Taped off TV.',
-          font: w => `700 ${w * 0.04}px "VT323", "Courier New", monospace`,
+          blurb: 'Chunky mono, chroma smear, PLAY timecode.',
+          font: w => `400 ${w * 0.046}px "VT323", "Courier New", monospace`,
           fill: '#ffffff',
-          stroke: null,
-          strokeWidth: () => 0,
           shadow: { blur: 2, color: 'rgba(0,0,0,.7)', y: 1 },
-          vhs: true,
-          demo: {
-            color: '#fff',
-            font: '20px "VT323", monospace',
-            shadow: '2px 0 0 rgba(255,0,80,.6), -2px 0 0 rgba(0,200,255,.6)',
-          },
+          align: 'center',
+          anchor: 'bottom',
+          extras: 'vhs',
+          demo: "color:#fff;font:22px 'VT323',monospace;text-shadow:2px 0 0 rgba(255,0,80,.6),-2px 0 0 rgba(0,200,255,.6)",
         },
         {
           id: 'caption',
+          group: 'Television',
           name: 'Closed caption',
-          blurb: 'White mono on black boxes. Broadcast CC.',
+          blurb: 'White mono on black blocks. Broadcast CC.',
           font: w => `500 ${w * 0.032}px "Courier New", Courier, monospace`,
           fill: '#ffffff',
-          stroke: null,
-          strokeWidth: () => 0,
-          shadow: null,
-          box: 'rgba(0,0,0,.85)',
-          demo: { color: '#fff', font: '600 12px "Courier New", monospace', bg: '#000', pad: '2px 6px' },
+          box: { fill: 'rgba(0,0,0,.88)', radius: 0, padX: 0.3, padY: 0.12 },
+          align: 'center',
+          anchor: 'bottom',
+          demo: "color:#fff;font:600 12px 'Courier New',monospace;background:#000;padding:3px 7px",
+        },
+        {
+          id: 'teletext',
+          group: 'Television',
+          name: 'Teletext 888',
+          blurb: 'Blocky cyan on black. Page 888 subtitles.',
+          font: w => `400 ${w * 0.05}px "VT323", "Courier New", monospace`,
+          fill: '#49f1ff',
+          box: { fill: '#000', radius: 0, padX: 0.25, padY: 0.08 },
+          align: 'center',
+          anchor: 'bottom',
+          demo: "color:#49f1ff;font:22px 'VT323',monospace;background:#000;padding:0 6px",
+        },
+        {
+          id: 'karaoke',
+          group: 'Television',
+          name: 'Karaoke',
+          blurb: 'Sing-along: the first words already lit up.',
+          font: w => `800 ${w * 0.04}px Nunito, "Trebuchet MS", sans-serif`,
+          fill: '#ffffff',
+          stroke: '#1a1a6e',
+          strokeWidth: w => w * 0.006,
+          shadow: { blur: 0, color: '#000', y: 3 },
+          align: 'center',
+          anchor: 'bottom',
+          extras: 'karaoke',
+          highlight: '#ffe92e',
+          demo: 'font:800 13px Nunito,sans-serif;color:#ffe92e;text-shadow:1.5px 1.5px 0 #1a1a6e,-1.5px -1.5px 0 #1a1a6e,1.5px -1.5px 0 #1a1a6e,-1.5px 1.5px 0 #1a1a6e',
+        },
+        {
+          id: 'stream',
+          group: 'Streaming and fansubs',
+          name: 'Streaming',
+          blurb: 'Clean sans, soft shadow, no outline. The big red app.',
+          font: w => `500 ${w * 0.038}px "Helvetica Neue", Helvetica, Arial, sans-serif`,
+          fill: '#ffffff',
+          shadow: { blur: 10, color: 'rgba(0,0,0,.9)', y: 2 },
+          align: 'center',
+          anchor: 'bottom',
+          demo: "color:#fff;font:500 14px 'Helvetica Neue',Arial;text-shadow:0 1px 6px #000,0 0 2px #000",
+        },
+        {
+          id: 'anime',
+          group: 'Streaming and fansubs',
+          name: 'Anime',
+          blurb: 'Rounded bold white, dark border. Modern simulcast.',
+          font: w => `700 ${w * 0.036}px "Trebuchet MS", Nunito, sans-serif`,
+          fill: '#ffffff',
+          stroke: '#121212',
+          strokeWidth: w => w * 0.0055,
+          shadow: { blur: 4, color: 'rgba(0,0,0,.6)', y: 2 },
+          align: 'center',
+          anchor: 'bottom',
+          demo: "color:#fff;font:700 13px 'Trebuchet MS',sans-serif;text-shadow:1.5px 1.5px 0 #121212,-1.5px -1.5px 0 #121212,1.5px -1.5px 0 #121212,-1.5px 1.5px 0 #121212",
         },
         {
           id: 'fansub',
+          group: 'Streaming and fansubs',
           name: 'Fansub',
-          blurb: 'Rounded bold, colour fill, thick border. 2000s anime rips.',
+          blurb: 'Colour fill, thick border, 2000s rip.',
           font: w => `700 ${w * 0.036}px Verdana, "Trebuchet MS", sans-serif`,
           fill: '#9ff3ff',
           stroke: '#1a2a5e',
           strokeWidth: w => w * 0.007,
           shadow: { blur: 0, color: '#000', y: 3 },
-          demo: {
-            color: '#9ff3ff',
-            font: '700 13px Verdana',
-            shadow: '1.5px 1.5px 0 #1a2a5e, -1.5px -1.5px 0 #1a2a5e, 1.5px -1.5px 0 #1a2a5e, -1.5px 1.5px 0 #1a2a5e',
-          },
+          align: 'center',
+          anchor: 'bottom',
+          demo: 'color:#9ff3ff;font:700 13px Verdana;text-shadow:1.5px 1.5px 0 #1a2a5e,-1.5px -1.5px 0 #1a2a5e,1.5px -1.5px 0 #1a2a5e,-1.5px 1.5px 0 #1a2a5e',
+        },
+        {
+          id: 'trailer',
+          group: 'Titles and internet',
+          name: 'Trailer',
+          blurb: 'Tall caps, wide tracking, dead centre. This summer.',
+          font: w => `400 ${w * 0.06}px "Bebas Neue", Impact, sans-serif`,
+          fill: '#ffffff',
+          shadow: { blur: 24, color: 'rgba(0,0,0,.9)', y: 0 },
+          align: 'center',
+          anchor: 'middle',
+          transform: 'upper',
+          spacing: 0.18,
+          demo: "color:#fff;font:26px 'Bebas Neue',Impact;letter-spacing:4px;text-shadow:0 0 10px #000",
+        },
+        {
+          id: 'lyric',
+          group: 'Titles and internet',
+          name: 'Lyric',
+          blurb: 'Lowercase, bottom-left, with an accent bar. Music video.',
+          font: w => `500 ${w * 0.03}px Inter, "Helvetica Neue", sans-serif`,
+          fill: '#ffffff',
+          shadow: { blur: 8, color: 'rgba(0,0,0,.8)', y: 1 },
+          align: 'left',
+          anchor: 'bottom',
+          transform: 'lower',
+          extras: 'lyric',
+          demo: 'color:#fff;font:500 13px Inter;border-left:3px solid #ffd23f;padding-left:6px;text-shadow:0 1px 4px #000',
+        },
+        {
+          id: 'social',
+          group: 'Titles and internet',
+          name: 'Social caption',
+          blurb: 'Big bold text in rounded boxes. Short-video apps.',
+          font: w => `800 ${w * 0.05}px Inter, "Helvetica Neue", sans-serif`,
+          fill: '#111111',
+          box: { fill: '#ffffff', radius: 0.35, padX: 0.35, padY: 0.16 },
+          align: 'center',
+          anchor: 'middle',
+          demo: 'color:#111;font:800 13px Inter;background:#fff;padding:3px 8px;border-radius:7px',
+        },
+        {
+          id: 'meme',
+          group: 'Titles and internet',
+          name: 'Impact',
+          blurb: 'The caption everyone knows. Caps, white, black edge.',
+          font: w => `400 ${w * 0.062}px Impact, Anton, "Arial Black", sans-serif`,
+          fill: '#ffffff',
+          stroke: '#000',
+          strokeWidth: w => w * 0.0075,
+          align: 'center',
+          anchor: 'bottom',
+          transform: 'upper',
+          spacing: 0.01,
+          demo: 'color:#fff;font:22px Impact,Anton,sans-serif;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000',
         },
       ]
 
-      // ---------- genre grades ----------
-      // A grade is a few canvas passes: a colour wash, a vignette, optional desaturation.
-      const GRADES = {
-        none: null,
-        noir: { desaturate: 1, contrast: 1.25, wash: null, vignette: 0.75, bars: true },
-        crime: { desaturate: 0.15, contrast: 1.1, wash: ['rgba(0,70,90,.28)', 'rgba(255,150,60,.10)'], vignette: 0.5 },
-        romance: {
+      // colour moods: a few canvas passes over the picture
+      const MOODS = [
+        { id: 'none', name: 'Plain', swatch: '#8e8e9a' },
+        {
+          id: 'romance',
+          name: 'Romance',
+          swatch: '#ffb37a',
           desaturate: 0.1,
           contrast: 0.95,
           wash: ['rgba(255,170,90,.22)', 'rgba(255,110,120,.12)'],
           vignette: 0.35,
           fade: 0.08,
         },
-        western: {
+        { id: 'noir', name: 'Noir', swatch: '#cfcfcf', desaturate: 1, contrast: 1.25, vignette: 0.75 },
+        {
+          id: 'crime',
+          name: 'Crime',
+          swatch: '#2d8ea6',
+          desaturate: 0.15,
+          contrast: 1.1,
+          wash: ['rgba(0,70,90,.28)', 'rgba(255,150,60,.10)'],
+          vignette: 0.5,
+        },
+        {
+          id: 'western',
+          name: 'Western',
+          swatch: '#d9a455',
           desaturate: 0.3,
           contrast: 1.12,
           wash: ['rgba(230,180,90,.28)', 'rgba(120,70,20,.18)'],
           vignette: 0.45,
         },
-        scifi: { desaturate: 0.05, contrast: 1.1, split: ['rgba(0,220,255,.22)', 'rgba(255,0,170,.2)'], vignette: 0.5 },
-        horror: {
+        {
+          id: 'scifi',
+          name: 'Sci-fi',
+          swatch: '#5be1ff',
+          desaturate: 0.05,
+          contrast: 1.1,
+          split: ['rgba(0,220,255,.22)', 'rgba(255,0,170,.2)'],
+          vignette: 0.5,
+        },
+        {
+          id: 'horror',
+          name: 'Horror',
+          swatch: '#4f8a3f',
           desaturate: 0.35,
           contrast: 1.2,
           wash: ['rgba(40,90,40,.26)', 'rgba(0,0,0,.15)'],
           vignette: 0.85,
           grain: 1.6,
         },
-        bollywood: {
+        {
+          id: 'bollywood',
+          name: 'Bollywood',
+          swatch: '#ff4fa0',
           desaturate: -0.35,
           contrast: 1.08,
           wash: ['rgba(255,200,0,.14)', 'rgba(255,60,120,.1)'],
           vignette: 0.2,
         },
-        arthouse: {
+        {
+          id: 'arthouse',
+          name: 'Arthouse',
+          swatch: '#9aa88a',
           desaturate: 0.4,
           contrast: 0.98,
           wash: ['rgba(150,170,120,.18)', 'rgba(60,70,60,.14)'],
           vignette: 0.4,
           fade: 0.05,
         },
-      }
+        {
+          id: 'sepia',
+          name: 'Sepia',
+          swatch: '#b48a5a',
+          desaturate: 0.85,
+          contrast: 1.05,
+          wash: ['rgba(180,130,70,.35)', 'rgba(90,60,30,.25)'],
+          vignette: 0.5,
+          fade: 0.04,
+        },
+        {
+          id: 'teal',
+          name: 'Blockbuster',
+          swatch: '#1fa39a',
+          desaturate: 0.05,
+          contrast: 1.15,
+          split: ['rgba(0,160,170,.2)', 'rgba(255,140,40,.2)'],
+          vignette: 0.4,
+        },
+        {
+          id: 'night',
+          name: 'Night',
+          swatch: '#3a4a9c',
+          desaturate: 0.25,
+          contrast: 1.15,
+          wash: ['rgba(20,30,110,.35)', 'rgba(0,0,30,.3)'],
+          vignette: 0.7,
+        },
+      ]
 
-      // ---------- state ----------
+      // frames: cover-crop the picture to a shape before anything else
+      const FRAMES = [
+        { id: 'orig', name: 'Original', ratio: 0 },
+        { id: 'wide', name: '16:9', ratio: 16 / 9 },
+        { id: 'scope', name: '2.39:1', ratio: 2.39 },
+        { id: 'square', name: '1:1', ratio: 1 },
+        { id: 'portrait', name: '4:5', ratio: 4 / 5 },
+        { id: 'story', name: '9:16', ratio: 9 / 16 },
+      ]
+
+      // ======================================================================
       const $ = id => document.getElementById(id)
       const canvas = $('canvas')
       const ctx = canvas.getContext('2d')
       let image = null
       let styleId = 'cinema'
+      let moodId = 'romance'
+      let frameId = 'orig'
       const MAX = 1800
+      const fontPx = () => parseFloat((ctx.font.match(/(\d+(?:\.\d+)?)px/) || [0, 40])[1])
+      const esc = s =>
+        String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-      // ---------- style picker ----------
-      $('styles').innerHTML = STYLES.map(
-        s => `<button class="style-pick ${s.id === styleId ? 'on' : ''}" data-style="${s.id}" type="button">
-          <span class="demo"><span style="color:${s.demo.color};font:${s.demo.font};text-shadow:${s.demo.shadow || 'none'};background:${s.demo.bg || 'transparent'};padding:${s.demo.pad || 0}">Subtitle</span></span>
-          <strong>${s.name}</strong><small>${s.blurb}</small></button>`,
-      ).join('')
-      $('styles').addEventListener('click', e => {
-        const b = e.target.closest('[data-style]')
-        if (!b) return
-        styleId = b.dataset.style
-        document.querySelectorAll('.style-pick').forEach(el => el.classList.toggle('on', el === b))
+      // ---------- pickers ----------
+      function renderPickers() {
+        let group = ''
+        $('styles').innerHTML = STYLES.map(s => {
+          const head = s.group !== group ? `<div class="group-title">${(group = s.group)}</div>` : ''
+          const sample = s.transform === 'upper' ? 'SUBTITLE' : s.transform === 'lower' ? 'subtitle' : 'Subtitle'
+          return `${head}<button class="style-pick ${s.id === styleId ? 'on' : ''}" data-style="${s.id}" type="button" title="${esc(s.blurb)}">
+            <span class="demo"><span style="${s.demo}">${sample}</span></span>
+            <span class="label"><strong>${s.name}</strong><small>${s.blurb}</small></span></button>`
+        }).join('')
+        $('moods').innerHTML = MOODS.map(
+          m =>
+            `<button class="pill ${m.id === moodId ? 'on' : ''}" data-mood="${m.id}" type="button"><span class="swatch" style="background:${m.swatch}"></span>${m.name}</button>`,
+        ).join('')
+        $('frames').innerHTML = FRAMES.map(
+          f =>
+            `<button class="pill ${f.id === frameId ? 'on' : ''}" data-frame="${f.id}" type="button">${f.name}</button>`,
+        ).join('')
+      }
+      renderPickers()
+      document.addEventListener('click', e => {
+        const s = e.target.closest('[data-style]')
+        const m = e.target.closest('[data-mood]')
+        const f = e.target.closest('[data-frame]')
+        if (s) styleId = s.dataset.style
+        else if (m) moodId = m.dataset.mood
+        else if (f) frameId = f.dataset.frame
+        else return
+        renderPickers()
         render()
       })
 
@@ -545,10 +1082,8 @@ I didn't come all this way to be reasonable.</textarea>
       async function load(file) {
         if (!file || !file.type.startsWith('image/')) return toast('That is not an image')
         try {
-          const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
-          image = bmp
+          image = await createImageBitmap(file, { imageOrientation: 'from-image' })
         } catch {
-          // older browsers: fall back to an <img>
           image = await new Promise((resolve, reject) => {
             const img = new Image()
             img.onload = () => resolve(img)
@@ -556,10 +1091,22 @@ I didn't come all this way to be reasonable.</textarea>
             img.src = URL.createObjectURL(file)
           })
         }
+        showPhoto(file.name || 'photo', `${image.width} × ${image.height}`)
+      }
+      function showPhoto(name, meta) {
         $('empty').hidden = true
         canvas.hidden = false
-        $('download').disabled = false
+        $('stageTip').hidden = false
+        for (const id of ['download', 'download2', 'copy', 'copy2']) $(id).disabled = false
+        if (navigator.canShare) {
+          $('share').hidden = false
+          $('share').disabled = false
+        }
+        $('photoInfo').innerHTML = `<b>${esc(name)}</b>${esc(meta)}`
         render()
+        const t = $('thumb')
+        t.src = canvas.toDataURL('image/jpeg', 0.6)
+        t.hidden = false
       }
       $('file').onchange = e => load(e.target.files[0])
       $('file2').onchange = e => load(e.target.files[0])
@@ -579,17 +1126,100 @@ I didn't come all this way to be reasonable.</textarea>
         if (item) load(item.getAsFile())
       })
 
+      // a procedural still so the page works before any upload: dusk, hills, a road
+      function sampleStill() {
+        const c = document.createElement('canvas')
+        c.width = 1600
+        c.height = 900
+        const g = c.getContext('2d')
+        const sky = g.createLinearGradient(0, 0, 0, 560)
+        sky.addColorStop(0, '#1b1a3a')
+        sky.addColorStop(0.55, '#7a3b5e')
+        sky.addColorStop(1, '#f2a65a')
+        g.fillStyle = sky
+        g.fillRect(0, 0, 1600, 900)
+        g.fillStyle = '#ffd38a'
+        g.beginPath()
+        g.arc(1120, 500, 70, 0, Math.PI * 2)
+        g.fill()
+        for (let i = 0; i < 90; i++) {
+          g.fillStyle = `rgba(255,255,255,${Math.random() * 0.6})`
+          g.fillRect(Math.random() * 1600, Math.random() * 300, 1.5, 1.5)
+        }
+        ;['#3a2440', '#2a1a30', '#1a1020'].forEach((col, i) => {
+          g.fillStyle = col
+          g.beginPath()
+          g.moveTo(0, 560 + i * 40)
+          for (let x = 0; x <= 1600; x += 40)
+            g.lineTo(x, 560 + i * 40 - Math.abs(Math.sin(x / 190 + i)) * 90 - Math.sin(x / 57) * 12)
+          g.lineTo(1600, 900)
+          g.lineTo(0, 900)
+          g.fill()
+        })
+        g.fillStyle = '#141018'
+        g.fillRect(0, 640, 1600, 260)
+        g.fillStyle = '#2b2430'
+        g.beginPath()
+        g.moveTo(760, 650)
+        g.lineTo(840, 650)
+        g.lineTo(1250, 900)
+        g.lineTo(350, 900)
+        g.fill()
+        g.strokeStyle = '#d8c070'
+        g.setLineDash([26, 30])
+        g.lineWidth = 6
+        g.beginPath()
+        g.moveTo(800, 655)
+        g.lineTo(800, 900)
+        g.stroke()
+        g.setLineDash([])
+        g.fillStyle = '#0d0a10'
+        g.fillRect(1310, 560, 10, 110)
+        g.fillRect(1250, 560, 130, 8)
+        image = c
+        showPhoto('Sample still', '1600 × 900 · a road at dusk')
+      }
+      $('sample').onclick = sampleStill
+
       // ---------- controls ----------
-      for (const id of ['text', 'text2', 'genre', 'size', 'pos', 'bars', 'grain', 'credit', 'creditText'])
+      for (const id of ['text', 'text2', 'bars', 'grain', 'credit', 'creditText', 'size', 'pos', 'moodAmt'])
         $(id).addEventListener('input', render)
       $('size').addEventListener('input', () => ($('sizeOut').textContent = $('size').value + '%'))
       $('pos').addEventListener('input', () => ($('posOut').textContent = $('pos').value + '%'))
+      $('moodAmt').addEventListener('input', () => ($('moodOut').textContent = $('moodAmt').value + '%'))
       $('credit').addEventListener('input', () => {
         $('creditText').hidden = !$('credit').checked
         if ($('credit').checked) $('creditText').focus()
       })
+      const surprise = () => {
+        styleId = STYLES[Math.floor(Math.random() * STYLES.length)].id
+        moodId = MOODS[Math.floor(Math.random() * MOODS.length)].id
+        renderPickers()
+        render()
+        toast(`${STYLES.find(s => s.id === styleId).name} · ${MOODS.find(m => m.id === moodId).name}`)
+      }
+      $('surprise').onclick = surprise
+      $('surprise2').onclick = surprise
 
-      // ---------- drawing ----------
+      // drag on the picture to move the subtitle up or down
+      let dragging = false
+      canvas.addEventListener('pointerdown', e => {
+        dragging = true
+        canvas.setPointerCapture(e.pointerId)
+        dragTo(e)
+      })
+      canvas.addEventListener('pointermove', e => dragging && dragTo(e))
+      canvas.addEventListener('pointerup', () => (dragging = false))
+      canvas.addEventListener('pointercancel', () => (dragging = false))
+      function dragTo(e) {
+        const r = canvas.getBoundingClientRect()
+        const pct = Math.round(Math.max(2, Math.min(70, ((r.bottom - e.clientY) / r.height) * 100 - 3)))
+        $('pos').value = pct
+        $('posOut').textContent = pct + '%'
+        render()
+      }
+
+      // ---------- drawing helpers ----------
       function wrap(text, maxWidth) {
         const lines = []
         for (const paragraph of text.split(/\n/)) {
@@ -605,7 +1235,6 @@ I didn't come all this way to be reasonable.</textarea>
         }
         return lines
       }
-
       let grainCanvas
       function grain(width, height, strength) {
         if (!grainCanvas) {
@@ -623,107 +1252,233 @@ I didn't come all this way to be reasonable.</textarea>
         ctx.save()
         ctx.globalCompositeOperation = 'overlay'
         ctx.globalAlpha = 0.18 * strength
-        const pattern = ctx.createPattern(grainCanvas, 'repeat')
-        ctx.fillStyle = pattern
+        ctx.fillStyle = ctx.createPattern(grainCanvas, 'repeat')
         ctx.fillRect(0, 0, width, height)
         ctx.restore()
       }
+      function mood(width, imageHeight, top, amount) {
+        const m = MOODS.find(x => x.id === moodId)
+        if (!m || m.id === 'none' || amount <= 0) return
+        ctx.save()
+        ctx.translate(0, top)
+        const sat = Math.max(0, 1 - (m.desaturate || 0) * amount)
+        const con = 1 + ((m.contrast || 1) - 1) * amount
+        ctx.filter = `saturate(${sat}) contrast(${con})`
+        ctx.drawImage(canvas, 0, top, width, imageHeight, 0, 0, width, imageHeight)
+        ctx.filter = 'none'
+        ctx.globalAlpha = Math.min(1, amount)
+        if (m.wash) {
+          const grad = ctx.createLinearGradient(0, 0, width, imageHeight)
+          grad.addColorStop(0, m.wash[0])
+          grad.addColorStop(1, m.wash[1])
+          ctx.globalCompositeOperation = 'overlay'
+          ctx.fillStyle = grad
+          ctx.fillRect(0, 0, width, imageHeight)
+          ctx.globalCompositeOperation = 'source-over'
+        }
+        if (m.split) {
+          ctx.globalCompositeOperation = 'screen'
+          let grad = ctx.createLinearGradient(0, 0, width, 0)
+          grad.addColorStop(0, m.split[0])
+          grad.addColorStop(1, 'rgba(0,0,0,0)')
+          ctx.fillStyle = grad
+          ctx.fillRect(0, 0, width, imageHeight)
+          grad = ctx.createLinearGradient(width, 0, 0, 0)
+          grad.addColorStop(0, m.split[1])
+          grad.addColorStop(1, 'rgba(0,0,0,0)')
+          ctx.fillStyle = grad
+          ctx.fillRect(0, 0, width, imageHeight)
+          ctx.globalCompositeOperation = 'source-over'
+        }
+        if (m.fade) {
+          ctx.fillStyle = `rgba(255,245,225,${m.fade})`
+          ctx.fillRect(0, 0, width, imageHeight)
+        }
+        if (m.vignette) {
+          const r = Math.hypot(width, imageHeight) / 2
+          const v = ctx.createRadialGradient(width / 2, imageHeight / 2, r * 0.35, width / 2, imageHeight / 2, r)
+          v.addColorStop(0, 'rgba(0,0,0,0)')
+          v.addColorStop(1, `rgba(0,0,0,${m.vignette})`)
+          ctx.fillStyle = v
+          ctx.fillRect(0, 0, width, imageHeight)
+        }
+        ctx.restore()
+      }
+      function vhsPass(width, height, top) {
+        ctx.save()
+        ctx.globalAlpha = 0.12
+        ctx.fillStyle = '#000'
+        for (let y = 0; y < height; y += 4) ctx.fillRect(0, y, width, 1)
+        ctx.globalAlpha = 0.25
+        ctx.drawImage(canvas, 3, 0)
+        ctx.globalAlpha = 1
+        ctx.font = `${width * 0.03}px "VT323", "Courier New", monospace`
+        ctx.fillStyle = '#fff'
+        ctx.shadowColor = '#000'
+        ctx.shadowBlur = 3
+        ctx.textAlign = 'left'
+        const now = new Date()
+        const stamp = [now.getHours(), now.getMinutes(), now.getSeconds()]
+          .map(n => String(n).padStart(2, '0'))
+          .join(':')
+        ctx.fillText('▶ PLAY', width * 0.04, top + width * 0.05)
+        ctx.textAlign = 'right'
+        ctx.fillText(`SP ${stamp}`, width * 0.96, top + width * 0.05)
+        ctx.restore()
+      }
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath()
+        ctx.moveTo(x + r, y)
+        ctx.arcTo(x + w, y, x + w, y + h, r)
+        ctx.arcTo(x + w, y + h, x, y + h, r)
+        ctx.arcTo(x, y + h, x, y, r)
+        ctx.arcTo(x, y, x + w, y, r)
+        ctx.closePath()
+      }
 
+      // ---------- the render ----------
       function render() {
         if (!image) return
         const style = STYLES.find(s => s.id === styleId)
-        const g = GRADES[$('genre').value] || {}
-        const scale = Math.min(1, MAX / Math.max(image.width, image.height))
-        const width = Math.round(image.width * scale)
-        let imageHeight = Math.round(image.height * scale)
-        // letterbox: black bars above and below, never a crop
-        const letterbox = $('bars').checked || g.bars
-        let height = imageHeight
-        let top = 0
-        if (letterbox) {
-          const bar = Math.max(24, Math.round(Math.min(width, imageHeight) * 0.075))
-          height = imageHeight + bar * 2
-          top = bar
-          canvas.width = width
-          canvas.height = height
-          ctx.fillStyle = '#000'
-          ctx.fillRect(0, 0, width, height)
-          ctx.drawImage(image, 0, top, width, imageHeight)
-        } else {
-          canvas.width = width
-          canvas.height = height
-          ctx.drawImage(image, 0, 0, width, height)
+        const m = MOODS.find(x => x.id === moodId) || {}
+        const frame = FRAMES.find(f => f.id === frameId)
+        // 1. frame: cover-crop the source to the chosen shape
+        let sx = 0
+        let sy = 0
+        let sw = image.width
+        let sh = image.height
+        if (frame.ratio) {
+          if (sw / sh > frame.ratio) {
+            sw = Math.round(sh * frame.ratio)
+            sx = Math.round((image.width - sw) / 2)
+          } else {
+            sh = Math.round(sw / frame.ratio)
+            sy = Math.round((image.height - sh) / 2)
+          }
         }
-        // grade only the picture area
+        const scale = Math.min(1, MAX / Math.max(sw, sh))
+        const width = Math.round(sw * scale)
+        const imageHeight = Math.round(sh * scale)
+        // 2. letterbox: black bars above and below, never a crop
+        const letterbox = $('bars').checked
+        const bar = letterbox ? Math.max(24, Math.round(Math.min(width, imageHeight) * 0.075)) : 0
+        const height = imageHeight + bar * 2
+        const top = bar
+        canvas.width = width
+        canvas.height = height
+        ctx.fillStyle = '#000'
+        ctx.fillRect(0, 0, width, height)
+        ctx.drawImage(image, sx, sy, sw, sh, 0, top, width, imageHeight)
+        // 3. mood and grain on the picture only
         ctx.save()
         ctx.beginPath()
         ctx.rect(0, top, width, imageHeight)
         ctx.clip()
-        if (GRADES[$('genre').value]) {
-          ctx.save()
-          ctx.translate(0, top)
-          gradeArea(width, imageHeight, top)
-          ctx.restore()
-        }
-        if ($('grain').checked) grain(width, height, (g.grain || 1) * (style.vhs ? 1.6 : 1))
+        mood(width, imageHeight, top, Number($('moodAmt').value) / 100)
+        if ($('grain').checked) grain(width, height, (m.grain || 1) * (style.extras === 'vhs' ? 1.6 : 1))
         ctx.restore()
-        if (style.vhs) vhsPass(width, height, top, imageHeight)
+        if (style.extras === 'vhs') vhsPass(width, height, top)
 
-        // ---- the subtitle ----
+        // 4. the subtitle
         const sizeFactor = Number($('size').value) / 100
         ctx.font = style.font(width * sizeFactor)
-        ctx.textAlign = 'center'
+        const px = fontPx()
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${(style.spacing || 0) * px}px`
         ctx.textBaseline = 'alphabetic'
-        const fontPx = parseFloat((ctx.font.match(/(\d+(?:\.\d+)?)px/) || [0, 40])[1])
-        const lineHeight = fontPx * 1.22
-        const maxWidth = width * 0.84
+        ctx.textAlign = style.align === 'left' ? 'left' : 'center'
+        const transform = t =>
+          style.transform === 'upper' ? t.toUpperCase() : style.transform === 'lower' ? t.toLowerCase() : t
+        const maxWidth = width * (style.align === 'left' ? 0.7 : style.anchor === 'middle' ? 0.8 : 0.84)
+        const first = transform($('text').value.trim())
+        const second = transform($('text2').value.trim())
         const lines = []
-        const first = $('text').value.trim()
-        const second = $('text2').value.trim()
-        if (first) lines.push(...wrap(second ? '– ' + first : first, maxWidth))
-        if (second)
-          lines.push(...wrap(second.startsWith('–') || second.startsWith('-') ? second : '– ' + second, maxWidth))
-        const shown = lines.slice(0, 3)
-        const bottomPad = height * (Number($('pos').value) / 100)
+        if (first) lines.push(...wrap((second ? '– ' : '') + first, maxWidth))
+        if (second) lines.push(...wrap(/^[–-]/.test(second) ? second : '– ' + second, maxWidth))
+        const shown = lines.slice(0, style.anchor === 'middle' ? 5 : 3)
+        const lineHeight = px * (style.box ? 1.42 : 1.22)
+        const x = style.align === 'left' ? width * 0.06 : width / 2
+        const posPct = Number($('pos').value)
         let baseline
-        if (style.inBars && letterbox)
-          baseline = height - Math.max(bottomPad, (height - top - imageHeight) / 2 - fontPx * 0.2)
-        else baseline = height - bottomPad
+        if (style.anchor === 'middle')
+          baseline = top + imageHeight / 2 + ((shown.length - 1) * lineHeight) / 2 + px * 0.35
+        else if (style.inBars && letterbox && posPct <= 10) baseline = height - Math.max(bar / 2 - px * 0.25, px * 0.3)
+        else baseline = height - height * (posPct / 100)
         const firstBaseline = baseline - (shown.length - 1) * lineHeight
+
+        if (style.extras === 'intertitle' && shown.length) {
+          const h = shown.length * lineHeight + px * 1.6
+          const w = Math.min(width * 0.86, Math.max(...shown.map(l => ctx.measureText(l).width)) + px * 2.2)
+          const y0 = firstBaseline - px * 1.1
+          ctx.save()
+          ctx.fillStyle = 'rgba(8,6,4,.88)'
+          ctx.fillRect(x - w / 2, y0, w, h)
+          ctx.strokeStyle = '#e9dcc0'
+          ctx.lineWidth = Math.max(1, px * 0.05)
+          ctx.strokeRect(x - w / 2 + px * 0.25, y0 + px * 0.25, w - px * 0.5, h - px * 0.5)
+          ctx.lineWidth = Math.max(1, px * 0.025)
+          ctx.strokeRect(x - w / 2 + px * 0.42, y0 + px * 0.42, w - px * 0.84, h - px * 0.84)
+          ctx.restore()
+        }
+        if (style.extras === 'lyric' && shown.length) {
+          ctx.fillStyle = '#ffd23f'
+          ctx.fillRect(x - px * 0.6, firstBaseline - px * 0.95, px * 0.14, (shown.length - 1) * lineHeight + px * 1.25)
+        }
         shown.forEach((line, index) => {
           const y = firstBaseline + index * lineHeight
-          const x = width / 2
+          const w = ctx.measureText(line).width
           if (style.box) {
-            const w = ctx.measureText(line).width + fontPx * 0.6
-            ctx.fillStyle = style.box
-            ctx.fillRect(x - w / 2, y - fontPx * 0.95, w, fontPx * 1.28)
+            const bw = w + px * style.box.padX * 2
+            const bh = px * (1 + style.box.padY * 2)
+            const bx = style.align === 'left' ? x - px * style.box.padX : x - bw / 2
+            ctx.fillStyle = style.box.fill
+            roundRect(bx, y - px * (0.78 + style.box.padY), bw, bh, px * style.box.radius)
+            ctx.fill()
           }
           ctx.save()
+          if (style.squash) {
+            ctx.translate(x, y)
+            ctx.scale(style.squash, 1)
+            ctx.translate(-x, -y)
+          }
           if (style.shadow) {
             ctx.shadowColor = style.shadow.color
             ctx.shadowBlur = style.shadow.blur
-            ctx.shadowOffsetY = style.shadow.y
+            ctx.shadowOffsetX = style.shadow.x || 0
+            ctx.shadowOffsetY = style.shadow.y || 0
           }
-          if (style.stroke && style.strokeWidth(width * sizeFactor) > 0) {
+          if (style.stroke) {
             ctx.lineJoin = 'round'
             ctx.lineWidth = style.strokeWidth(width * sizeFactor)
             ctx.strokeStyle = style.stroke
             ctx.strokeText(line, x, y)
           }
-          if (style.vhs) {
+          if (style.extras === 'vhs') {
             ctx.globalAlpha = 0.6
             ctx.fillStyle = 'rgba(255,0,80,.9)'
-            ctx.fillText(line, x - fontPx * 0.05, y)
+            ctx.fillText(line, x - px * 0.05, y)
             ctx.fillStyle = 'rgba(0,200,255,.9)'
-            ctx.fillText(line, x + fontPx * 0.05, y)
+            ctx.fillText(line, x + px * 0.05, y)
             ctx.globalAlpha = 1
           }
           ctx.fillStyle = style.fill
           ctx.fillText(line, x, y)
+          if (style.extras === 'karaoke' && index === 0) {
+            // the first 40 % of the opening line has already been sung
+            const words = line.split(' ')
+            const sung = words.slice(0, Math.max(1, Math.round(words.length * 0.4))).join(' ')
+            ctx.save()
+            ctx.beginPath()
+            ctx.rect(x - w / 2 - px, y - px * 1.2, px + ctx.measureText(sung).width + px * 0.1, px * 1.7)
+            ctx.clip()
+            ctx.fillStyle = style.highlight
+            ctx.fillText(line, x, y)
+            ctx.restore()
+          }
           ctx.restore()
         })
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
 
-        // ---- corner credit ----
+        // 5. corner credit
         if ($('credit').checked && $('creditText').value.trim()) {
           ctx.save()
           ctx.font = `500 ${width * 0.016}px Helvetica, Arial, sans-serif`
@@ -731,6 +1486,7 @@ I didn't come all this way to be reasonable.</textarea>
           ctx.fillStyle = 'rgba(255,255,255,.75)'
           ctx.shadowColor = 'rgba(0,0,0,.8)'
           ctx.shadowBlur = 4
+          if ('letterSpacing' in ctx) ctx.letterSpacing = `${width * 0.0015}px`
           ctx.fillText(
             $('creditText').value.trim().toUpperCase(),
             width - width * 0.02,
@@ -740,98 +1496,60 @@ I didn't come all this way to be reasonable.</textarea>
         }
       }
 
-      // the grade needs the picture again, drawn into the same rectangle it occupies
-      function gradeArea(width, imageHeight, top) {
-        const g = GRADES[$('genre').value]
-        if (!g) return
-        const sat = Math.max(0, 1 - (g.desaturate || 0))
-        ctx.save()
-        ctx.filter = `saturate(${sat}) contrast(${g.contrast || 1})`
-        // copy the already-drawn picture through the filter
-        ctx.drawImage(canvas, 0, top, width, imageHeight, 0, 0, width, imageHeight)
-        ctx.filter = 'none'
-        ctx.restore()
-        if (g.wash) {
-          const grad = ctx.createLinearGradient(0, 0, width, imageHeight)
-          grad.addColorStop(0, g.wash[0])
-          grad.addColorStop(1, g.wash[1])
-          ctx.save()
-          ctx.globalCompositeOperation = 'overlay'
-          ctx.fillStyle = grad
-          ctx.fillRect(0, 0, width, imageHeight)
-          ctx.restore()
-        }
-        if (g.split) {
-          ctx.save()
-          ctx.globalCompositeOperation = 'screen'
-          let grad = ctx.createLinearGradient(0, 0, width, 0)
-          grad.addColorStop(0, g.split[0])
-          grad.addColorStop(1, 'rgba(0,0,0,0)')
-          ctx.fillStyle = grad
-          ctx.fillRect(0, 0, width, imageHeight)
-          grad = ctx.createLinearGradient(width, 0, 0, 0)
-          grad.addColorStop(0, g.split[1])
-          grad.addColorStop(1, 'rgba(0,0,0,0)')
-          ctx.fillStyle = grad
-          ctx.fillRect(0, 0, width, imageHeight)
-          ctx.restore()
-        }
-        if (g.fade) {
-          ctx.fillStyle = `rgba(255,245,225,${g.fade})`
-          ctx.fillRect(0, 0, width, imageHeight)
-        }
-        if (g.vignette) {
-          const r = Math.hypot(width, imageHeight) / 2
-          const v = ctx.createRadialGradient(width / 2, imageHeight / 2, r * 0.35, width / 2, imageHeight / 2, r)
-          v.addColorStop(0, 'rgba(0,0,0,0)')
-          v.addColorStop(1, `rgba(0,0,0,${g.vignette})`)
-          ctx.fillStyle = v
-          ctx.fillRect(0, 0, width, imageHeight)
-        }
-      }
-
-      function vhsPass(width, height, top, imageHeight) {
-        ctx.save()
-        // tracking lines and a soft smear
-        ctx.globalAlpha = 0.12
-        ctx.fillStyle = '#000'
-        for (let y = 0; y < height; y += 4) ctx.fillRect(0, y, width, 1)
-        ctx.globalAlpha = 0.25
-        ctx.drawImage(canvas, 3, 0)
-        ctx.globalAlpha = 1
-        // timecode
-        ctx.font = `${width * 0.03}px "VT323", "Courier New", monospace`
-        ctx.fillStyle = '#fff'
-        ctx.shadowColor = '#000'
-        ctx.shadowBlur = 3
-        ctx.textAlign = 'left'
-        const now = new Date()
-        const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
-        ctx.fillText('▶ PLAY', width * 0.04, top + width * 0.05)
-        ctx.textAlign = 'right'
-        ctx.fillText(`SP ${stamp}`, width * 0.96, top + width * 0.05)
-        ctx.restore()
-      }
-
-      // ---------- download ----------
-      $('download').onclick = () => {
+      // ---------- export ----------
+      const slug = () =>
+        (
+          $('text')
+            .value.trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'still'
+        ).slice(0, 40)
+      const blobOf = (type = $('format').value === 'jpeg' ? 'image/jpeg' : 'image/png') =>
+        new Promise(resolve => canvas.toBlob(resolve, type, 0.92))
+      async function download() {
         if (!image) return
-        canvas.toBlob(blob => {
-          const a = document.createElement('a')
-          a.href = URL.createObjectURL(blob)
-          const slug = (
-            $('text')
-              .value.trim()
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/^-|-$/g, '') || 'still'
-          ).slice(0, 40)
-          a.download = `subtitled-${slug}.png`
-          a.click()
-          setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-          toast('Saved')
-        }, 'image/png')
+        const blob = await blobOf()
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = `subtitled-${slug()}.${$('format').value === 'jpeg' ? 'jpg' : 'png'}`
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+        toast('Saved')
       }
+      async function copy() {
+        if (!image) return
+        try {
+          const blob = await blobOf('image/png')
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+          toast('Copied to the clipboard')
+        } catch {
+          toast('Copy is not available here; use Download')
+        }
+      }
+      async function share() {
+        if (!image) return
+        const blob = await blobOf()
+        const file = new File([blob], `subtitled-${slug()}.png`, { type: blob.type })
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'Subtitled' })
+          } catch {
+            /* dismissed */
+          }
+        } else download()
+      }
+      $('download').onclick = download
+      $('download2').onclick = download
+      $('copy').onclick = copy
+      $('copy2').onclick = copy
+      $('share').onclick = share
+      document.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault()
+          download()
+        }
+      })
 
       function toast(msg) {
         const el = $('toast')
@@ -841,8 +1559,22 @@ I didn't come all this way to be reasonable.</textarea>
         toast.t = setTimeout(() => el.classList.remove('show'), 1800)
       }
 
-      // re-render once the web fonts are in, so VT323 shows on the first draw
-      if (document.fonts) document.fonts.ready.then(render)
+      // web fonts arrive after the first paint: redraw when they do
+      if (document.fonts) {
+        Promise.all(
+          [
+            '20px "VT323"',
+            '20px "Bebas Neue"',
+            '700 20px Nunito',
+            'italic 500 20px "Playfair Display"',
+            '20px Anton',
+            '500 20px Inter',
+          ].map(f => document.fonts.load(f).catch(() => {})),
+        ).then(() => {
+          renderPickers()
+          render()
+        })
+      }
     </script>
   </body>
 </html>

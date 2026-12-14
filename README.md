@@ -123,7 +123,7 @@ One scorer account can change it. **Sign in to score** on the page asks for the 
 
 ## /movie
 
-`public/movie/` is Subtitled: drop or paste a photo, type a line (and an optional reply), choose a genre mood (a colour grade: noir, crime, romance, western, sci-fi, horror, Bollywood, arthouse) and a subtitle style (cinema, DVD yellow, arthouse serif, VHS with timecode, closed caption, fansub), then download the PNG. Letterbox bars, film grain and a corner credit are optional. Everything is drawn on a canvas in the browser; nothing is uploaded.
+`public/movie/` is Subtitled: drop, choose or paste a photo (or press **Try the sample still**), type a line and an optional reply, then pick a look. Sixteen subtitle styles in four groups: cinema and discs (Cinema, DVD yellow, Arthouse, Hong Kong '90s, Silent film intertitle), television (VHS with timecode, Closed caption, Teletext 888, Karaoke), streaming and fansubs (Streaming, Anime, Fansub), titles and internet (Trailer, Lyric, Social caption, Impact). Twelve colour moods, six frames (original, 16:9, 2.39:1, 1:1, 4:5, 9:16), letterbox bars, grain, a corner credit, and a mood-strength slider. Drag on the picture to move the subtitle. Download as PNG or JPG, copy to the clipboard, or share from a phone. Everything is drawn on a canvas in the browser; nothing is uploaded.
 
 ## Tests
 
