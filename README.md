@@ -13,6 +13,7 @@ prakhardwivedi.in is one Vercel project with a few rooms:
 | `/movie` | Subtitled | `site/movie/` |
 | `/poetry` | the poetry shelf | `site/poetry/`, data in `api/poetry.ts` |
 | `/roadies` | the Roadies Fantasy scoreboard | `site/roadies/`, data in `api/roadies.ts` |
+| `/teaser` | the Kochi teaser, a 40 s film | `site/teaser/` (H.264 MP4 transcoded from the ProRes master with ffmpeg, plus a poster frame) |
 
 `npm run build` type-checks, builds the studio into `dist/music`, then lays `site/` over `dist/` (see `scripts/site.mjs`); `npm run preview` serves the result. The studio's service worker is scoped to `/music/`; `site/sw.js` is a self-removing worker for browsers that still hold the old root-scoped one. `api/_lib.ts` holds the shared account (ROADIES_USER / ROADIES_PASSWORD), token signing and the Blob-backed document store that both APIs use.
 

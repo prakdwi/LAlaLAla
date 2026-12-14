@@ -19,6 +19,10 @@
     {
       "source": "/poetry",
       "destination": "/poetry/index.html"
+    },
+    {
+      "source": "/teaser",
+      "destination": "/teaser/index.html"
     }
   ]
 }

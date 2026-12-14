@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Teaser</title>
+    <meta name="theme-color" content="#000" />
+    <meta name="description" content="Kochi. A teaser." />
+    <meta property="og:title" content="Kochi — teaser" />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:image" content="https://prakhardwivedi.in/teaser/poster.jpg" />
+    <meta property="og:video" content="https://prakhardwivedi.in/teaser/teaser.mp4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        color: #e9e3d6;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+      }
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 100vh;
+      }
+      header,
+      footer {
+        padding: 18px clamp(16px, 4vw, 40px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #8d877b;
+      }
+      header a,
+      footer a {
+        color: inherit;
+        text-decoration: none;
+      }
+      header a:hover,
+      footer a:hover {
+        color: #e9e3d6;
+      }
+      main {
+        display: grid;
+        place-items: center;
+        padding: 0 clamp(0px, 2vw, 24px);
+      }
+      .frame {
+        position: relative;
+        width: min(100%, 1280px);
+        aspect-ratio: 16 / 9;
+        background: #000;
+        overflow: hidden;
+        border-radius: 4px;
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.8);
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+        background: #000;
+      }
+      .play {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(transparent 40%, rgba(0, 0, 0, 0.6));
+        cursor: pointer;
+        border: 0;
+        color: #fff;
+        padding: 0;
+        transition: opacity 0.3s;
+      }
+      .play.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .play .ring {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 255, 255, 0.8);
+        display: grid;
+        place-items: center;
+        backdrop-filter: blur(6px);
+        background: rgba(0, 0, 0, 0.25);
+        transition: transform 0.2s;
+      }
+      .play:hover .ring {
+        transform: scale(1.06);
+      }
+      .play .ring::after {
+        content: '';
+        width: 0;
+        height: 0;
+        margin-left: 6px;
+        border-left: 24px solid #fff;
+        border-top: 14px solid transparent;
+        border-bottom: 14px solid transparent;
+      }
+      .play .title {
+        position: absolute;
+        left: 28px;
+        bottom: 24px;
+        text-align: left;
+      }
+      .play .title b {
+        display: block;
+        font-weight: 500;
+        font-size: clamp(30px, 5vw, 56px);
+        line-height: 1;
+        letter-spacing: 0.02em;
+      }
+      .play .title span {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #c9c2b4;
+      }
+      .sound {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fff;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 8px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: none;
+      }
+      .sound.show {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/">← prakhardwivedi.in</a>
+      <span>Kochi · teaser · draft 1</span>
+    </header>
+    <main>
+      <div class="frame">
+        <video id="v" playsinline preload="metadata" poster="/teaser/poster.jpg" controls controlslist="nodownload">
+          <source src="/teaser/teaser.mp4" type="video/mp4" />
+        </video>
+        <button class="play" id="play" aria-label="Play the teaser">
+          <span class="ring"></span>
+          <span class="title"><b>Kochi</b><span>a teaser · 40 seconds</span></span>
+        </button>
+        <button class="sound" id="sound">🔇 Tap for sound</button>
+      </div>
+    </main>
+    <footer>
+      <span>1080p · 24 fps</span>
+      <a href="/teaser/teaser.mp4" download>Download</a>
+    </footer>
+    <script>
+      const v = document.getElementById('v')
+      const play = document.getElementById('play')
+      const sound = document.getElementById('sound')
+      v.removeAttribute('controls')
+      play.onclick = async () => {
+        play.classList.add('gone')
+        v.setAttribute('controls', '')
+        try {
+          v.muted = false
+          await v.play()
+        } catch {
+          // autoplay with sound refused: start muted and offer a tap
+          v.muted = true
+          await v.play().catch(() => {})
+          sound.classList.add('show')
+        }
+      }
+      sound.onclick = () => {
+        v.muted = false
+        sound.classList.remove('show')
+      }
+      v.addEventListener('ended', () => {
+        play.classList.remove('gone')
+        v.removeAttribute('controls')
+        v.currentTime = 0
+      })
+    </script>
+  </body>
+</html>
