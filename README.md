@@ -131,7 +131,7 @@ One `scheduleStep` function drives both live playback and offline rendering so e
 
 ## /poetry
 
-`site/poetry/` is a bookshelf: each poem is a spine on a wooden shelf (colour, width and height come from the poem), a click opens it as a cream page with the text exactly as typed, and arrow keys page through the shelf. The poems live on the server (`api/poetry.ts`, the same private Blob store and the same account as the scoreboard). **Sign in** turns on **New poem**, Edit and Delete; everyone else just reads.
+`site/poetry/` is a bookshelf: each poem is a spine on a wooden shelf (colour, width and height come from the poem), a click opens it as a cream page with the text exactly as typed, and arrow keys page through the shelf. The poems live on the server (`api/poetry.ts`, the same private Blob store and the same account as the scoreboard). **Sign in** turns on **New poem**, Edit and Delete, and lets you drag any spine to any spot on any plank (the spot is saved with the poem); everyone else just reads. New poems take the first free gap from the top plank down.
 
 ## /roadies
 

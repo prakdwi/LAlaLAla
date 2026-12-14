@@ -8,7 +8,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { documentHandler } from './_lib.js'
 
-type Poem = { id: string; title: string; body: string; date?: string; note?: string; color?: string }
+type Poem = {
+  id: string
+  title: string
+  body: string
+  date?: string
+  note?: string
+  color?: string
+  /** where it sits: plank index from the top, and left edge as a fraction of the plank */
+  shelf?: number
+  x?: number
+}
 type Shelf = { poems: Poem[] }
 
 const isShelf = (state: unknown): state is Shelf =>

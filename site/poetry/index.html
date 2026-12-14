@@ -184,7 +184,9 @@
         box-shadow: 0 2px 0 rgba(70, 82, 28, 0.25);
       }
       .book {
-        position: relative;
+        position: absolute;
+        bottom: 12px;
+        left: var(--x, 6px);
         z-index: 2;
         border: 0;
         padding: 0;
@@ -219,6 +221,29 @@
           inset 0 0 0 1px rgba(40, 25, 10, 0.4),
           inset 2px 0 0 rgba(255, 255, 255, 0.35),
           inset -3px 0 0 rgba(0, 0, 0, 0.14);
+      }
+      body.editor .book.poem {
+        cursor: grab;
+        touch-action: none;
+      }
+      .book.poem.lifted {
+        cursor: grabbing;
+        transition: none;
+        z-index: 10;
+        filter: brightness(1.05) drop-shadow(0 18px 14px rgba(40, 25, 5, 0.35));
+        transform: rotate(-2deg) scale(1.04);
+      }
+      .shelf.target .plank {
+        background: linear-gradient(#8aa33a, #6c8028 60%, #55651f);
+        box-shadow: 0 0 0 3px rgba(138, 163, 58, 0.35);
+      }
+      .ghost {
+        position: absolute;
+        bottom: 12px;
+        border: 2px dashed rgba(60, 70, 20, 0.45);
+        border-radius: 4px 4px 1px 1px;
+        pointer-events: none;
+        z-index: 1;
       }
       .book.poem:hover,
       .book.poem:focus-visible {
@@ -576,7 +601,7 @@
         <div class="shelves" id="shelves"></div>
         <div class="rug" aria-hidden="true"></div>
       </section>
-      <p class="legend">Each spine is a poem. Pull one down.</p>
+      <p class="legend" id="legend">Each spine is a poem. Pull one down.</p>
       <svg width="0" height="0" style="position: absolute" aria-hidden="true">
         <filter id="paint" x="-2%" y="-2%" width="104%" height="104%">
           <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="noise" />
@@ -700,59 +725,164 @@
       const spine = (style, cls, inner, attrs = '') =>
         `<button class="book ${cls}" style="${style}" ${attrs}>${inner}</button>`
 
-      function renderShelf() {
+      const MIN_SHELVES = () => (innerWidth < 680 ? 4 : 5)
+      const GAP = 3
+      let shelfInner = 0
+      function measure() {
         const el = $('shelves')
-        // measure one shelf to know how many spines fit on a plank at this width
         const probe = document.createElement('div')
         probe.className = 'shelf'
         el.appendChild(probe)
-        const inner = probe.clientWidth - 12
+        shelfInner = probe.clientWidth - 12
         el.removeChild(probe)
-        // poems fill the shelves in order, left to right, top first; the rest stay bare
-        const rows = [[]]
-        let used = 0
-        for (const p of poems) {
-          const w = widthOf(p) + 2
-          if (used + w > inner && rows.at(-1).length) {
-            rows.push([])
-            used = 0
+      }
+      // a poem's spot: its own saved shelf and x, or the first gap big enough, scanning top down
+      function spotOf(p, placed) {
+        if (typeof p.shelf === 'number' && typeof p.x === 'number')
+          return { shelf: p.shelf, left: Math.max(0, Math.min(shelfInner - widthOf(p), p.x * shelfInner)) }
+        const w = widthOf(p)
+        for (let shelf = 0; shelf < 50; shelf++) {
+          const taken = placed
+            .filter(q => q.shelf === shelf)
+            .map(q => [q.left, q.left + q.w])
+            .sort((a, b) => a[0] - b[0])
+          let cursor = 0
+          for (const [start, end] of taken) {
+            if (start - cursor >= w + GAP) return { shelf, left: cursor }
+            cursor = Math.max(cursor, end + GAP)
           }
-          rows.at(-1).push(p)
-          used += w
+          if (shelfInner - cursor >= w) return { shelf, left: cursor }
         }
-        const shelfCount = Math.max(innerWidth < 680 ? 4 : 5, rows.length + 1)
-        while (rows.length < shelfCount) rows.push([])
-        el.innerHTML = rows
-          .map(
-            row =>
-              `<div class="shelf">${row
-                .map(p => {
-                  const c = colorOf(p)
-                  return spine(
-                    `--c:${c};--ink2:${inkFor(c)};--w:${widthOf(p)}px;--h:${heightOf(p)}px;--tilt:${((hash(p.id) % 7) - 3) * 0.35}deg`,
-                    'poem',
-                    `<span class="name">${esc(p.title)}</span><i class="tick"></i>`,
-                    `data-open="${p.id}" title="${esc(p.title)}"`,
-                  )
-                })
-                .join('')}<div class="plank"></div></div>`,
-          )
-          .join('')
+        return { shelf: 0, left: 0 }
+      }
+      function layout() {
+        const placed = []
+        // saved spots first so flowing poems slot around them
+        const ordered = [...poems].sort((a, b) => (typeof b.x === 'number') - (typeof a.x === 'number'))
+        for (const p of ordered) {
+          const spot = spotOf(p, placed)
+          placed.push({ p, shelf: spot.shelf, left: spot.left, w: widthOf(p) })
+        }
+        return placed
+      }
+      function renderShelf() {
+        const el = $('shelves')
+        measure()
+        const placed = layout()
+        const shelfCount = Math.max(MIN_SHELVES(), ...placed.map(s => s.shelf + 2))
+        el.innerHTML = Array.from({ length: shelfCount }, (_, shelf) => {
+          const books = placed
+            .filter(s => s.shelf === shelf)
+            .map(({ p, left }) => {
+              const c = colorOf(p)
+              return spine(
+                `--c:${c};--ink2:${inkFor(c)};--w:${widthOf(p)}px;--h:${heightOf(p)}px;--x:${6 + left}px;--tilt:${((hash(p.id) % 7) - 3) * 0.35}deg`,
+                'poem',
+                `<span class="name">${esc(p.title)}</span><i class="tick"></i>`,
+                `data-open="${p.id}" title="${esc(p.title)}"`,
+              )
+            })
+            .join('')
+          return `<div class="shelf" data-shelf="${shelf}">${books}<div class="plank"></div></div>`
+        }).join('')
         $('sub').textContent = poems.length
           ? `${poems.length} poem${poems.length === 1 ? '' : 's'} on the shelf. Take one down.`
           : 'A shelf of poems. Nothing on it yet.'
+        $('legend').textContent = isEditor()
+          ? 'Each spine is a poem. Click to read; drag it to any spot on any shelf.'
+          : 'Each spine is a poem. Pull one down.'
         if (!poems.length && isEditor())
           el.insertAdjacentHTML(
             'beforeend',
             `<div class="empty-shelf">The shelf is waiting.<br /><button class="btn primary" onclick="openEditor()">Put the first poem on it</button></div>`,
           )
       }
+
+      // ---------- dragging a book to a new spot (author only) ----------
+      let drag = null
+      $('shelves').addEventListener('pointerdown', e => {
+        const book = e.target.closest('.book.poem')
+        if (!book || !isEditor() || e.button > 0) return
+        const r = book.getBoundingClientRect()
+        drag = {
+          book,
+          id: book.dataset.open,
+          startX: e.clientX,
+          startY: e.clientY,
+          grabX: e.clientX - r.left,
+          w: r.width,
+          moved: false,
+          target: null,
+        }
+        book.setPointerCapture(e.pointerId)
+      })
+      $('shelves').addEventListener('pointermove', e => {
+        if (!drag) return
+        const dx = e.clientX - drag.startX
+        const dy = e.clientY - drag.startY
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < 6) return
+          drag.moved = true
+          drag.book.classList.add('lifted')
+          drag.ghost = document.createElement('div')
+          drag.ghost.className = 'ghost'
+          drag.ghost.style.width = drag.w + 'px'
+          drag.ghost.style.height = drag.book.offsetHeight + 'px'
+        }
+        drag.book.style.transform = `translate(${dx}px, ${dy}px) rotate(-2deg) scale(1.04)`
+        // which plank is under the pointer, and where along it
+        const shelves = [...document.querySelectorAll('.shelf')]
+        let target = null
+        for (const sh of shelves) {
+          const r = sh.getBoundingClientRect()
+          if (e.clientY >= r.top - 20 && e.clientY <= r.bottom + 20) target = sh
+          sh.classList.remove('target')
+        }
+        if (!target) {
+          const first = shelves[0].getBoundingClientRect()
+          target = e.clientY < first.top ? shelves[0] : shelves.at(-1)
+        }
+        target.classList.add('target')
+        const r = target.getBoundingClientRect()
+        const left = Math.max(0, Math.min(shelfInner - drag.w, e.clientX - drag.grabX - r.left - 6))
+        drag.target = { shelf: Number(target.dataset.shelf), left }
+        drag.ghost.style.left = 6 + left + 'px'
+        if (drag.ghost.parentNode !== target) target.appendChild(drag.ghost)
+      })
+      const endDrag = async e => {
+        if (!drag) return
+        const d = drag
+        drag = null
+        d.book.classList.remove('lifted')
+        d.book.style.transform = ''
+        document.querySelectorAll('.shelf.target').forEach(sh => sh.classList.remove('target'))
+        d.ghost?.remove()
+        if (!d.moved) return
+        // a drag, not a click: block the click that follows the release
+        suppressClick = true
+        setTimeout(() => (suppressClick = false), 0)
+        if (!d.target) return
+        const next = poems.map(p =>
+          p.id === d.id ? { ...p, shelf: d.target.shelf, x: d.target.left / shelfInner } : p,
+        )
+        poems = next
+        renderShelf()
+        try {
+          await push(next)
+        } catch (err) {
+          toast(err.message)
+        }
+      }
+      $('shelves').addEventListener('pointerup', endDrag)
+      $('shelves').addEventListener('pointercancel', endDrag)
+      let suppressClick = false
       let resizeTimer
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer)
         resizeTimer = setTimeout(renderShelf, 120)
       })
       document.addEventListener('click', e => {
+        if (suppressClick) return
         const b = e.target.closest('[data-open]')
         if (b) openBook(b.dataset.open)
       })
@@ -931,6 +1061,8 @@
           color: chosenColor,
         }
         if (!poem.title || !poem.body) return
+        const previous = editingId ? poems.find(p => p.id === editingId) : null
+        if (previous && typeof previous.x === 'number') Object.assign(poem, { shelf: previous.shelf, x: previous.x })
         $('editorSave').disabled = true
         try {
           const next = editingId ? poems.map(p => (p.id === editingId ? poem : p)) : [...poems, poem]
