@@ -558,21 +558,30 @@
         overflow: auto;
         color: #1f2d5c;
         border-radius: 4px 10px 10px 4px;
-        padding: 58px clamp(28px, 7vw, 76px) 64px;
-        /* laid paper: warm, slightly foxed at the edges, a faint coffee ring, ruled lines */
-        background:
-          radial-gradient(40% 30% at 82% 18%, rgba(170, 120, 60, 0.16), transparent 70%),
-          radial-gradient(18% 14% at 22% 78%, rgba(150, 100, 40, 0.14), rgba(150, 100, 40, 0.04) 60%, transparent 72%),
-          radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(120, 85, 40, 0.22)),
-          repeating-linear-gradient(180deg, transparent 0 35px, rgba(60, 80, 140, 0.13) 35px 36px),
-          linear-gradient(90deg, rgba(120, 60, 50, 0.22) 0 1px, transparent 1px) 64px 0 / 100% 100% no-repeat,
-          #efe4c8;
-        box-shadow:
-          inset 10px 0 18px -12px rgba(60, 40, 10, 0.45),
-          0 30px 70px rgba(30, 20, 5, 0.5);
+        box-shadow: 0 30px 70px rgba(30, 20, 5, 0.5);
         animation: open 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+        background: #efe4c8;
       }
-      .page::before {
+      /* the sheet carries the paper, and it is as tall as the poem, so the texture never runs out */
+      .sheet {
+        position: relative;
+        min-height: 100%;
+        padding: 58px clamp(28px, 7vw, 76px) 64px;
+        /* laid paper: warm, foxed at the edges, a faint coffee ring, ruled lines, a red margin */
+        background:
+          radial-gradient(40% 220px at 82% 120px, rgba(170, 120, 60, 0.16), transparent 70%),
+          radial-gradient(
+            120px 90px at 22% 78%,
+            rgba(150, 100, 40, 0.14),
+            rgba(150, 100, 40, 0.04) 60%,
+            transparent 72%
+          ),
+          linear-gradient(90deg, rgba(120, 85, 40, 0.2), transparent 10%, transparent 90%, rgba(120, 85, 40, 0.2)),
+          repeating-linear-gradient(180deg, transparent 0 35px, rgba(60, 80, 140, 0.13) 35px 36px),
+          linear-gradient(90deg, transparent 63px, rgba(120, 60, 50, 0.22) 63px 64px, transparent 64px), #efe4c8;
+        box-shadow: inset 10px 0 18px -12px rgba(60, 40, 10, 0.45);
+      }
+      .sheet::before {
         /* paper fibre */
         content: '';
         position: absolute;
@@ -813,7 +822,7 @@
         .frame {
           display: none;
         }
-        .page {
+        .sheet {
           padding: 48px 22px 40px;
         }
         .page .body {
@@ -1185,7 +1194,7 @@
         if (index < 0) return
         openId = id
         const p = poems[index]
-        $('page').innerHTML = `
+        $('page').innerHTML = `<div class="sheet">
           <button class="close" id="closeReader" aria-label="Close">✕</button>
           <div class="kicker"><span>${esc(p.date || '')}</span><span>${index + 1} / ${poems.length}</span></div>
           <h2>${esc(p.title)}</h2>
@@ -1197,7 +1206,7 @@
               <button class="btn" id="nextPoem" ${index === poems.length - 1 ? 'disabled' : ''}>Next →</button>
             </div>
             <span class="editor-only"><button class="btn" id="turnPoem">${p.flat ? 'Stand it up' : 'Lay it flat'}</button> <button class="btn" id="editPoem">Edit</button></span>
-          </div>`
+          </div></div>`
         $('reader').classList.add('open')
         $('closeReader').onclick = closeBook
         $('prevPoem').onclick = () => openBook(poems[index - 1].id)
