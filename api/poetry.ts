@@ -18,6 +18,10 @@ type Poem = {
   /** where it sits: plank index from the top, and left edge as a fraction of the plank */
   shelf?: number
   x?: number
+  /** lying on its side; flat books stack on each other */
+  flat?: boolean
+  /** when it was last placed, so stacks keep their order */
+  t?: number
 }
 type Shelf = { poems: Poem[] }
 
