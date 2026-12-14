@@ -2,6 +2,20 @@
 
 A local-first browser DAW. Everything runs client-side with Web Audio: drum sampler, pitched sampler, polyphonic synth, step sequencer, piano roll, audio recording, clip arrangement, buses and sends, automation, and WAV / MP3 / stem export. No backend, no uploads. `/jam` adds YouTube backing-video embeds and pad takes that drop straight into the arrangement.
 
+## The site
+
+prakhardwivedi.in is one Vercel project with a few rooms:
+
+| Path | What | Where it lives |
+| --- | --- | --- |
+| `/` | a plain landing page with the three doors | `site/index.html` |
+| `/music` | this studio (and `/music/jam`, `/music/lab`, `/music/learn`) | `src/`, built by Vite into `dist/music` with `base: '/music/'` |
+| `/movie` | Subtitled | `site/movie/` |
+| `/poetry` | the poetry shelf | `site/poetry/`, data in `api/poetry.ts` |
+| `/roadies` | the Roadies Fantasy scoreboard | `site/roadies/`, data in `api/roadies.ts` |
+
+`npm run build` type-checks, builds the studio into `dist/music`, then lays `site/` over `dist/` (see `scripts/site.mjs`); `npm run preview` serves the result. The studio's service worker is scoped to `/music/`; `site/sw.js` is a self-removing worker for browsers that still hold the old root-scoped one. `api/_lib.ts` holds the shared account (ROADIES_USER / ROADIES_PASSWORD), token signing and the Blob-backed document store that both APIs use.
+
 ## Run
 
 Requires Node.js 22.12+ and a Chromium-based browser (tested). Serve on localhost or HTTPS; do not open through `file://`.
@@ -114,6 +128,10 @@ tests/         Chromium Web Audio and UI integration tests
 ```
 
 One `scheduleStep` function drives both live playback and offline rendering so exports match what you hear. Clip positions are in beats; steps are sixteenths. History stores Immer patches, bounded to 100 commands, and edits persist 500 ms after they stop.
+
+## /poetry
+
+`site/poetry/` is a bookshelf: each poem is a spine on a wooden shelf (colour, width and height come from the poem), a click opens it as a cream page with the text exactly as typed, and arrow keys page through the shelf. The poems live on the server (`api/poetry.ts`, the same private Blob store and the same account as the scoreboard). **Sign in** turns on **New poem**, Edit and Delete; everyone else just reads.
 
 ## /roadies
 

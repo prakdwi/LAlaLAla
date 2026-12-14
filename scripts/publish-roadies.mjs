@@ -1,5 +1,5 @@
 /**
- * Bake a Roadies Fantasy export into public/roadies/state.json.
+ * Bake a Roadies Fantasy export into site/roadies/state.json.
  *   npm run roadies            # newest ~/Downloads/roadies-fantasy-*.json
  *   npm run roadies -- file.json
  * Then commit and push; the site adopts the new state on the next visit.
@@ -27,7 +27,7 @@ if (!Array.isArray(data.teams)) {
   process.exit(1)
 }
 data.bakedAt = Date.now()
-writeFileSync('public/roadies/state.json', JSON.stringify(data))
+writeFileSync('site/roadies/state.json', JSON.stringify(data))
 const CATS = { elim: 1, imm: 2, perf: 3, taskDone: 1, bum: -2, taskWon: 5, semi: 10, final: 20 }
 for (const team of data.teams) {
   const points = team.players.reduce(
@@ -36,4 +36,4 @@ for (const team of data.teams) {
   )
   console.log(`${team.name}: ${points} pts`)
 }
-console.log(`Baked ${file} into public/roadies/state.json. Now: git commit -am "Roadies scores" && git push`)
+console.log(`Baked ${file} into site/roadies/state.json. Now: git commit -am "Roadies scores" && git push`)

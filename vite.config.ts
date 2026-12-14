@@ -4,6 +4,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // the studio is one page of the site: it builds into dist/music and runs under /music
+  base: '/music/',
+  build: { outDir: 'dist/music' },
   plugins: [
     react(),
     VitePWA({
@@ -16,19 +19,17 @@ export default defineConfig({
         theme_color: '#c4bda7',
         background_color: '#1c1f1b',
         display: 'standalone',
-        start_url: '/',
+        start_url: '/music/',
+        scope: '/music/',
         icons: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/music/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/music/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/music/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // /roadies (scoreboard) and /movie (Subtitled) are their own pages: never serve the studio there
-        globIgnores: ['roadies/**', 'movie/**'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/roadies/, /^\/movie/],
+        navigateFallback: '/music/index.html',
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),

@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Poetry</title>
+    <meta name="theme-color" content="#f1eadb" />
+    <meta name="description" content="A shelf of poems. Take one down." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1310'/%3E%3Crect x='10' y='6' width='12' height='17' rx='1' fill='%23e8dcc4'/%3E%3Crect x='6' y='24' width='20' height='2' fill='%23a97e52'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --room: #f1eadb;
+        --paper: #f6f0e1;
+        --paper2: #fbf8f1;
+        --ink: #262019;
+        --soft: #857c6b;
+        --rule: #e0d7c6;
+        --cream: #f6f0e1;
+        --olive: #5c6a26;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--room);
+        color: var(--ink);
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 19px;
+        line-height: 1.5;
+        min-height: 100vh;
+        padding: 26px clamp(14px, 4vw, 56px) 70px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      header a.home {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--soft);
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 8px;
+      }
+      h1 {
+        font-weight: 500;
+        font-size: 44px;
+        line-height: 1;
+        margin: 0;
+        color: var(--ink);
+      }
+      .sub {
+        color: var(--soft);
+        font-style: italic;
+        margin: 6px 0 0;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        background: var(--paper2);
+        border: 1px solid #d6cdb8;
+        color: var(--ink);
+        padding: 9px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: 0.15s;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .btn:hover {
+        border-color: #b8ad92;
+        background: #fff;
+      }
+      .btn.primary {
+        background: var(--olive);
+        color: #fbf8f1;
+        border-color: var(--olive);
+      }
+      .btn.primary:hover {
+        background: #4b571e;
+      }
+      .btn.danger:hover {
+        color: #8a2a2a;
+        border-color: #c99;
+      }
+      body.viewer .editor-only,
+      body.editor .viewer-only {
+        display: none;
+      }
+      .status {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11.5px;
+        color: var(--soft);
+      }
+
+      /* ---------- the painted shelf ---------- */
+      .room {
+        position: relative;
+        border-radius: 10px;
+        background: var(--paper);
+        box-shadow:
+          0 0 0 1px #e6dcc4,
+          0 24px 60px rgba(60, 40, 10, 0.18);
+        padding: 22px clamp(10px, 3vw, 34px) 0;
+        overflow: hidden;
+      }
+      .room::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: 0.18;
+        mix-blend-mode: multiply;
+        z-index: 3;
+      }
+      .shelves {
+        position: relative;
+        filter: url(#paint);
+      }
+      .post {
+        position: absolute;
+        top: -24px;
+        bottom: 0;
+        left: 31%;
+        width: 11px;
+        background: linear-gradient(90deg, #4f5c22, #6b7a2e 40%, #55631f);
+        border-radius: 3px;
+        z-index: 1;
+        box-shadow: 1px 0 0 rgba(60, 60, 20, 0.25);
+      }
+      .shelf {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 186px;
+        padding: 0 6px 12px;
+        margin-bottom: 14px;
+      }
+      .plank {
+        position: absolute;
+        left: -40px;
+        right: -40px;
+        bottom: 0;
+        height: 12px;
+        background: linear-gradient(#6f7f2f, #566424 60%, #46521c);
+        border-radius: 6px / 3px;
+        box-shadow: 0 2px 0 rgba(70, 82, 28, 0.25);
+      }
+      .book {
+        position: relative;
+        z-index: 2;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        background: var(--c, #a33);
+        color: var(--ink2, #2b1a14);
+        height: var(--h, 150px);
+        width: var(--w, 26px);
+        flex-shrink: 0;
+        border-radius: 4px 4px 1px 1px;
+        transform: rotate(var(--tilt, 0deg)) translateY(var(--sink, 0px));
+        transform-origin: bottom center;
+        box-shadow:
+          inset 0 0 0 1px rgba(40, 25, 10, 0.28),
+          inset 2px 0 0 rgba(255, 255, 255, 0.32),
+          inset -3px 0 0 rgba(0, 0, 0, 0.12),
+          inset 0 -14px 0 rgba(0, 0, 0, 0.05);
+        background-image:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.22), transparent 35%, rgba(0, 0, 0, 0.05) 85%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 30%, rgba(0, 0, 0, 0.08));
+        transition:
+          transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+          filter 0.25s;
+        overflow: hidden;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .book.filler {
+        cursor: default;
+        pointer-events: none;
+      }
+      .book.filler.bands::before,
+      .book.filler.bands::after {
+        content: '';
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        height: 3px;
+        background: rgba(255, 250, 235, 0.65);
+        border-radius: 2px;
+      }
+      .book.filler.bands::before {
+        top: 14px;
+      }
+      .book.filler.bands::after {
+        bottom: 16px;
+      }
+      .book.poem {
+        box-shadow:
+          inset 0 0 0 1px rgba(40, 25, 10, 0.4),
+          inset 2px 0 0 rgba(255, 255, 255, 0.35),
+          inset -3px 0 0 rgba(0, 0, 0, 0.14);
+      }
+      .book.poem:hover,
+      .book.poem:focus-visible {
+        transform: rotate(0deg) translateY(-10px);
+        filter: brightness(1.06);
+        outline: none;
+        z-index: 4;
+      }
+      .book .name {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        max-height: calc(var(--h, 150px) - 26px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 2px 0;
+      }
+      .book .tick {
+        position: absolute;
+        left: 5px;
+        right: 5px;
+        bottom: 10px;
+        height: 2px;
+        background: currentColor;
+        opacity: 0.5;
+        border-radius: 2px;
+      }
+      .empty-shelf {
+        text-align: center;
+        color: var(--soft);
+        font-style: italic;
+        font-size: 21px;
+        padding: 26px 20px 32px;
+        position: relative;
+        z-index: 2;
+      }
+      .empty-shelf .btn {
+        margin-top: 12px;
+        font-style: normal;
+      }
+      /* the patterned rug under the case */
+      .rug {
+        height: 64px;
+        margin: 10px -4px 0;
+        border-radius: 0 0 10px 10px;
+        background-color: #e9dcb2;
+        background-image:
+          radial-gradient(circle at 12px 14px, #d9a62a 5px, transparent 6px),
+          radial-gradient(circle at 36px 40px, #6d8a3a 4px, transparent 5px),
+          radial-gradient(circle at 56px 16px, #5b7fb5 3.5px, transparent 4.5px),
+          radial-gradient(circle at 24px 48px, #d9a62a 3px, transparent 4px),
+          radial-gradient(circle at 48px 56px, #b8432f 3px, transparent 4px),
+          radial-gradient(ellipse 7px 3px at 30px 22px, #7a9a3f 100%, transparent 101%),
+          radial-gradient(ellipse 3px 7px at 10px 36px, #7a9a3f 100%, transparent 101%);
+        background-size: 64px 64px;
+        box-shadow: inset 0 6px 10px -6px rgba(60, 40, 10, 0.3);
+        position: relative;
+        z-index: 2;
+      }
+      .legend {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11.5px;
+        color: var(--soft);
+        margin: 10px 2px 0;
+      }
+
+      /* ---------- the open book ---------- */
+      .reader {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 12, 6, 0.6);
+        backdrop-filter: blur(6px);
+        display: none;
+        place-items: center;
+        padding: 20px;
+        z-index: 20;
+      }
+      .reader.open {
+        display: grid;
+      }
+      .page {
+        position: relative;
+        width: min(680px, 100%);
+        max-height: 92vh;
+        overflow: auto;
+        background: var(--paper2);
+        color: var(--ink);
+        border-radius: 6px 14px 14px 6px;
+        padding: 56px clamp(26px, 6vw, 70px) 60px;
+        box-shadow:
+          inset 8px 0 14px -10px rgba(0, 0, 0, 0.35),
+          0 30px 70px rgba(0, 0, 0, 0.55);
+        animation: open 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+      }
+      .page::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: 0.16;
+        mix-blend-mode: multiply;
+      }
+      @keyframes open {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.98);
+        }
+      }
+      .page .kicker {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--soft);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .page h2 {
+        font-weight: 500;
+        font-size: 36px;
+        line-height: 1.08;
+        margin: 0 0 6px;
+      }
+      .page .note {
+        font-style: italic;
+        color: var(--soft);
+        margin: 0 0 26px;
+      }
+      .page .body {
+        white-space: pre-wrap;
+        font-size: 21px;
+        line-height: 1.55;
+        margin: 0;
+      }
+      .page .foot {
+        margin-top: 34px;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .page .nav {
+        display: flex;
+        gap: 6px;
+      }
+      .page .btn {
+        background: var(--paper2);
+        color: var(--ink);
+        border-color: var(--rule);
+      }
+      .page .btn:hover {
+        background: #fff;
+        border-color: #b8b09e;
+      }
+      .close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--rule);
+        background: var(--paper2);
+        color: var(--ink);
+        cursor: pointer;
+        font-family: Inter, system-ui, sans-serif;
+        display: grid;
+        place-items: center;
+      }
+
+      /* ---------- editor and sign-in ---------- */
+      dialog {
+        border: 0;
+        border-radius: 14px;
+        padding: 0;
+        background: var(--paper2);
+        color: var(--ink);
+        width: min(640px, 94vw);
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+      }
+      dialog::backdrop {
+        background: rgba(20, 12, 6, 0.55);
+        backdrop-filter: blur(4px);
+      }
+      dialog form {
+        padding: 26px 28px 22px;
+        display: grid;
+        gap: 12px;
+      }
+      dialog h3 {
+        margin: 0 0 4px;
+        font-weight: 500;
+        font-size: 28px;
+      }
+      dialog label {
+        display: grid;
+        gap: 5px;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--soft);
+      }
+      dialog input,
+      dialog textarea {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 19px;
+        padding: 9px 12px;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        width: 100%;
+      }
+      dialog textarea {
+        min-height: 220px;
+        line-height: 1.5;
+        resize: vertical;
+      }
+      dialog .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      dialog .btn {
+        background: var(--paper2);
+        color: var(--ink);
+        border-color: var(--rule);
+      }
+      dialog .btn:hover {
+        background: #fff;
+        border-color: #b8b09e;
+      }
+      dialog .btn.primary {
+        background: var(--ink);
+        color: var(--paper2);
+        border-color: var(--ink);
+      }
+      dialog .btn.primary:hover {
+        background: #000;
+      }
+      dialog .btn.danger:hover {
+        color: #8a2a2a;
+        border-color: #c99;
+      }
+      .swatches {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        padding: 0;
+      }
+      .swatch.on {
+        border-color: var(--ink);
+      }
+      dialog .row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      dialog .err {
+        color: #8a2a2a;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12px;
+        min-height: 14px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 28px;
+        transform: translate(-50%, 20px);
+        background: var(--ink);
+        color: var(--paper2);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 13px;
+        opacity: 0;
+        transition: 0.2s;
+        pointer-events: none;
+        z-index: 40;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      @media (max-width: 680px) {
+        body {
+          padding: 18px 10px 50px;
+        }
+        h1 {
+          font-size: 36px;
+        }
+        .room {
+          padding: 16px 8px 0;
+        }
+        .shelf {
+          height: 150px;
+          margin-bottom: 10px;
+        }
+        .book .name {
+          font-size: 13px;
+        }
+        .post {
+          left: 34%;
+          width: 8px;
+        }
+        .page {
+          padding: 48px 22px 40px;
+        }
+        .page .body {
+          font-size: 19px;
+        }
+        dialog .two {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="viewer">
+    <div class="wrap">
+      <header>
+        <div>
+          <a class="home" href="/">← prakhardwivedi.in</a>
+          <h1>Poetry</h1>
+          <p class="sub" id="sub">A shelf of poems. Take one down.</p>
+        </div>
+        <div class="tools">
+          <span class="status" id="status"></span>
+          <button class="btn primary editor-only" id="add">+ New poem</button>
+          <button class="btn viewer-only" id="signin">Sign in</button>
+          <button class="btn editor-only" id="signout">Sign out</button>
+        </div>
+      </header>
+
+      <section class="room" aria-label="Bookshelf">
+        <div class="post" aria-hidden="true"></div>
+        <div class="shelves" id="shelves"></div>
+        <div class="rug" aria-hidden="true"></div>
+      </section>
+      <p class="legend">The spines with names are poems: pull one down. The rest are just keeping them company.</p>
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <filter id="paint" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+    </div>
+
+    <div class="reader" id="reader" role="dialog" aria-modal="true">
+      <article class="page" id="page"></article>
+    </div>
+
+    <dialog id="editor">
+      <form id="editorForm" method="dialog">
+        <h3 id="editorTitle">New poem</h3>
+        <label>Title<input name="title" maxlength="80" required /></label>
+        <div class="two">
+          <label
+            >Date or place (optional)<input name="date" maxlength="40" placeholder="Winter 2024 · Lucknow"
+          /></label>
+          <label>Epigraph or note (optional)<input name="note" maxlength="140" /></label>
+        </div>
+        <label
+          >The poem<textarea
+            name="body"
+            required
+            placeholder="Line breaks are kept exactly as you type them."
+          ></textarea>
+        </label>
+        <label
+          >Spine colour
+          <div class="swatches" id="swatches"></div
+        ></label>
+        <div class="err" id="editorErr"></div>
+        <div class="row">
+          <button type="button" class="btn danger" id="deletePoem" hidden>Delete</button>
+          <button type="button" class="btn" id="editorCancel">Cancel</button>
+          <button class="btn primary" id="editorSave">Put it on the shelf</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="login">
+      <form id="loginForm" method="dialog">
+        <h3>Sign in</h3>
+        <label>Username<input name="user" autocomplete="username" required autocapitalize="none" /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        <div class="err" id="loginErr"></div>
+        <div class="row">
+          <button type="button" class="btn" id="loginCancel">Cancel</button>
+          <button class="btn primary" id="loginGo">Sign in</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const API = '/api/poetry'
+      const AUTH_KEY = 'site-auth'
+      // watercolour cloths, roughly the painting's palette
+      const COLORS = [
+        '#b8432f',
+        '#d95f4b',
+        '#8a2f4a',
+        '#9b4a8a',
+        '#4f6fb5',
+        '#6fa7d6',
+        '#5b7e2f',
+        '#8a9a3a',
+        '#d9a62a',
+        '#c47a2a',
+        '#6b3b22',
+        '#9c7a5a',
+        '#3f3f7a',
+        '#2f6b6b',
+      ]
+      const INKS = {
+        '#d9a62a': '#3a2a08',
+        '#6fa7d6': '#15304a',
+        '#8a9a3a': '#243010',
+        '#9c7a5a': '#2b1a0e',
+        '#c47a2a': '#3a2008',
+      }
+      const $ = id => document.getElementById(id)
+      const esc = s =>
+        String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+      let poems = []
+      let rev = 0
+      let auth = load(AUTH_KEY)
+      let openId = null
+      let editingId = null
+
+      function load(k) {
+        try {
+          return JSON.parse(localStorage.getItem(k))
+        } catch {
+          return null
+        }
+      }
+      const isEditor = () => Boolean(auth && auth.token && auth.exp > Date.now())
+      function setMode() {
+        document.body.classList.toggle('editor', isEditor())
+        document.body.classList.toggle('viewer', !isEditor())
+      }
+      function toast(msg) {
+        const el = $('toast')
+        el.textContent = msg
+        el.classList.add('show')
+        clearTimeout(toast.t)
+        toast.t = setTimeout(() => el.classList.remove('show'), 2000)
+      }
+
+      // ---------- shelf ----------
+      const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+      const rand = seed => {
+        // tiny deterministic generator so fillers do not reshuffle on every render
+        let t = seed >>> 0
+        return () => (t = (t * 1664525 + 1013904223) >>> 0) / 4294967296
+      }
+      const colorOf = p => p.color || COLORS[hash(p.id) % COLORS.length]
+      const inkFor = c => INKS[c] || '#fbf4e4'
+      const widthOf = p => Math.max(24, Math.min(40, 20 + Math.round(p.title.length * 0.9)))
+      const heightOf = p => Math.max(132, Math.min(176, 124 + Math.round(p.body.length / 16)))
+      const spine = (style, cls, inner, attrs = '') =>
+        `<button class="book ${cls}" style="${style}" ${attrs}>${inner}</button>`
+
+      function renderShelf() {
+        const el = $('shelves')
+        const probe = document.createElement('div')
+        probe.className = 'shelf'
+        el.appendChild(probe)
+        const inner = probe.clientWidth - 12
+        el.removeChild(probe)
+        const shelfCount = Math.max(innerWidth < 680 ? 4 : 5, Math.ceil((poems.length * 46) / Math.max(inner, 1)) + 1)
+        // lay poems across the shelves in order, then fill every gap with painted spines
+        const perShelf = Math.ceil(poems.length / shelfCount)
+        const rows = Array.from({ length: shelfCount }, (_, i) => poems.slice(i * perShelf, (i + 1) * perShelf))
+        const html = rows.map((row, r) => {
+          const next = rand(hash('shelf' + r))
+          let used = row.reduce((w, p) => w + widthOf(p) + 2, 0)
+          const items = row.map(p => ({ poem: p }))
+          while (used < inner - 14) {
+            const w = 14 + Math.round(next() * 22)
+            if (used + w + 2 > inner) break
+            // sprinkle fillers between and around the poems
+            items.splice(Math.floor(next() * (items.length + 1)), 0, {
+              w,
+              h: 118 + Math.round(next() * 56),
+              c: COLORS[Math.floor(next() * COLORS.length)],
+              tilt: (next() - 0.5) * 2.4,
+              bands: next() < 0.22,
+            })
+            used += w + 2
+          }
+          return `<div class="shelf">${items
+            .map(it => {
+              if (it.poem) {
+                const p = it.poem
+                const c = colorOf(p)
+                return spine(
+                  `--c:${c};--ink2:${inkFor(c)};--w:${widthOf(p)}px;--h:${heightOf(p)}px;--tilt:${((hash(p.id) % 7) - 3) * 0.35}deg`,
+                  'poem',
+                  `<span class="name">${esc(p.title)}</span><i class="tick"></i>`,
+                  `data-open="${p.id}" title="${esc(p.title)}"`,
+                )
+              }
+              return spine(
+                `--c:${it.c};--w:${it.w}px;--h:${it.h}px;--tilt:${it.tilt.toFixed(2)}deg`,
+                `filler ${it.bands ? 'bands' : ''}`,
+                '',
+                'tabindex="-1" aria-hidden="true"',
+              )
+            })
+            .join('')}<div class="plank"></div></div>`
+        })
+        el.innerHTML = html.join('')
+        $('sub').textContent = poems.length
+          ? `${poems.length} poem${poems.length === 1 ? '' : 's'} on the shelf. Take one down.`
+          : 'A shelf of poems. Nothing on it yet.'
+        if (!poems.length && isEditor())
+          el.insertAdjacentHTML(
+            'beforeend',
+            `<div class="empty-shelf">The shelf is waiting.<br /><button class="btn primary" onclick="openEditor()">Put the first poem on it</button></div>`,
+          )
+      }
+      let resizeTimer
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer)
+        resizeTimer = setTimeout(renderShelf, 120)
+      })
+      document.addEventListener('click', e => {
+        const b = e.target.closest('[data-open]')
+        if (b) openBook(b.dataset.open)
+      })
+
+      // ---------- reader ----------
+      function openBook(id) {
+        const index = poems.findIndex(p => p.id === id)
+        if (index < 0) return
+        openId = id
+        const p = poems[index]
+        $('page').innerHTML = `
+          <button class="close" id="closeReader" aria-label="Close">✕</button>
+          <div class="kicker"><span>${esc(p.date || '')}</span><span>${index + 1} / ${poems.length}</span></div>
+          <h2>${esc(p.title)}</h2>
+          ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+          <p class="body">${esc(p.body)}</p>
+          <div class="foot">
+            <div class="nav">
+              <button class="btn" id="prevPoem" ${index === 0 ? 'disabled' : ''}>← Previous</button>
+              <button class="btn" id="nextPoem" ${index === poems.length - 1 ? 'disabled' : ''}>Next →</button>
+            </div>
+            <button class="btn editor-only" id="editPoem">Edit</button>
+          </div>`
+        $('reader').classList.add('open')
+        $('closeReader').onclick = closeBook
+        $('prevPoem').onclick = () => openBook(poems[index - 1].id)
+        $('nextPoem').onclick = () => openBook(poems[index + 1].id)
+        $('editPoem').onclick = () => openEditor(p.id)
+        $('page').scrollTop = 0
+      }
+      function closeBook() {
+        openId = null
+        $('reader').classList.remove('open')
+      }
+      $('reader').addEventListener('click', e => {
+        if (e.target === $('reader')) closeBook()
+      })
+      document.addEventListener('keydown', e => {
+        if (!openId) return
+        const index = poems.findIndex(p => p.id === openId)
+        if (e.key === 'Escape') closeBook()
+        if (e.key === 'ArrowLeft' && index > 0) openBook(poems[index - 1].id)
+        if (e.key === 'ArrowRight' && index < poems.length - 1) openBook(poems[index + 1].id)
+      })
+
+      // ---------- server ----------
+      async function pull() {
+        try {
+          const res = await fetch(API, { cache: 'no-store' })
+          if (!res.ok) throw new Error(res.status)
+          const data = await res.json()
+          rev = data.rev || 0
+          poems = (data.state && data.state.poems) || []
+          renderShelf()
+          $('status').textContent = ''
+        } catch {
+          $('status').textContent = 'Could not reach the shelf'
+          renderShelf()
+        }
+      }
+      async function push(nextPoems) {
+        const res = await fetch(API, {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + auth.token },
+          body: JSON.stringify({ rev, state: { poems: nextPoems } }),
+        })
+        if (res.status === 409) {
+          const data = await res.json()
+          rev = data.rev
+          poems = data.state.poems
+          renderShelf()
+          throw new Error('The shelf changed elsewhere; it has been reloaded. Try again.')
+        }
+        if (res.status === 401) {
+          signOut()
+          throw new Error('Your sign-in expired. Sign in again.')
+        }
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not save.')
+        const data = await res.json()
+        rev = data.rev
+        poems = data.state.poems
+        renderShelf()
+      }
+
+      // ---------- sign in ----------
+      function signOut() {
+        auth = null
+        try {
+          localStorage.removeItem(AUTH_KEY)
+        } catch {}
+        setMode()
+        closeBook()
+        renderShelf()
+      }
+      $('signin').onclick = () => {
+        $('loginErr').textContent = ''
+        $('login').showModal()
+      }
+      $('loginCancel').onclick = () => $('login').close()
+      $('signout').onclick = () => {
+        signOut()
+        toast('Signed out')
+      }
+      $('loginForm').onsubmit = async e => {
+        e.preventDefault()
+        const f = e.target
+        $('loginGo').disabled = true
+        try {
+          const res = await fetch(API + '?action=login', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ user: f.user.value.trim(), password: f.password.value }),
+          })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok) throw new Error(data.error || 'Could not sign in.')
+          auth = data
+          localStorage.setItem(AUTH_KEY, JSON.stringify(auth))
+          setMode()
+          renderShelf()
+          $('login').close()
+          f.reset()
+          toast('Signed in. The shelf is yours.')
+        } catch (err) {
+          $('loginErr').textContent = err.message
+        } finally {
+          $('loginGo').disabled = false
+        }
+      }
+
+      // ---------- editor ----------
+      let chosenColor = ''
+      function renderSwatches() {
+        $('swatches').innerHTML =
+          `<button type="button" class="swatch ${chosenColor ? '' : 'on'}" data-color="" title="Automatic" style="background:linear-gradient(135deg,#b8432f,#4f6fb5,#d9a62a)"></button>` +
+          COLORS.map(
+            c =>
+              `<button type="button" class="swatch ${c === chosenColor ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`,
+          ).join('')
+      }
+      $('swatches').addEventListener('click', e => {
+        const b = e.target.closest('[data-color]')
+        if (!b) return
+        chosenColor = b.dataset.color
+        renderSwatches()
+      })
+      function openEditor(id) {
+        if (!isEditor()) return
+        const f = $('editorForm')
+        editingId = id || null
+        const p = id ? poems.find(x => x.id === id) : null
+        $('editorTitle').textContent = p ? 'Edit poem' : 'New poem'
+        f.title.value = p ? p.title : ''
+        f.date.value = p ? p.date || '' : ''
+        f.note.value = p ? p.note || '' : ''
+        f.body.value = p ? p.body : ''
+        chosenColor = p ? p.color || '' : ''
+        renderSwatches()
+        $('deletePoem').hidden = !p
+        $('editorErr').textContent = ''
+        closeBook()
+        $('editor').showModal()
+        f.title.focus()
+      }
+      window.openEditor = openEditor
+      $('add').onclick = () => openEditor()
+      $('editorCancel').onclick = () => $('editor').close()
+      $('editorForm').onsubmit = async e => {
+        e.preventDefault()
+        const f = e.target
+        const poem = {
+          id: editingId || Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+          title: f.title.value.trim(),
+          body: f.body.value.replace(/\r/g, '').replace(/\s+$/, ''),
+          date: f.date.value.trim(),
+          note: f.note.value.trim(),
+          color: chosenColor,
+        }
+        if (!poem.title || !poem.body) return
+        $('editorSave').disabled = true
+        try {
+          const next = editingId ? poems.map(p => (p.id === editingId ? poem : p)) : [...poems, poem]
+          await push(next)
+          $('editor').close()
+          toast(editingId ? 'Saved' : 'On the shelf')
+        } catch (err) {
+          $('editorErr').textContent = err.message
+        } finally {
+          $('editorSave').disabled = false
+        }
+      }
+      $('deletePoem').onclick = async () => {
+        if (!editingId || !confirm('Take this poem off the shelf for good?')) return
+        try {
+          await push(poems.filter(p => p.id !== editingId))
+          $('editor').close()
+          toast('Removed')
+        } catch (err) {
+          $('editorErr').textContent = err.message
+        }
+      }
+
+      setMode()
+      renderShelf()
+      pull()
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !openId) pull()
+      })
+    </script>
+  </body>
+</html>

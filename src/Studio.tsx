@@ -89,6 +89,7 @@ import { wavToMp3 } from './export/mp3'
 import { exportBundle, readBundle } from './export/bundle'
 import { zipSync, strToU8 } from 'fflate'
 import type { TrackKind } from './state/types'
+import { BASE } from './routes'
 import './studio.css'
 import './hardware.css'
 import './daw.css'
@@ -661,7 +662,7 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
       <header className="app-header">
         <a
           className="brand"
-          href="/"
+          href={`${BASE}/`}
           onClick={event => {
             event.preventDefault()
             navigate('/')
@@ -674,7 +675,7 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
         </a>
         <nav className="nav-rocker">
           <a
-            href="/"
+            href={`${BASE}/`}
             className={view === 'studio' ? 'active' : ''}
             onClick={event => {
               event.preventDefault()
@@ -685,7 +686,7 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
             Studio
           </a>
           <a
-            href="/jam"
+            href={`${BASE}/jam`}
             className={jamMode ? 'active' : ''}
             onClick={event => {
               event.preventDefault()
@@ -696,7 +697,7 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
             Jam
           </a>
           <a
-            href="/lab"
+            href={`${BASE}/lab`}
             className={view === 'lab' ? 'active' : ''}
             onClick={event => {
               event.preventDefault()
@@ -707,7 +708,7 @@ function Studio({ view, navigate }: { view: 'studio' | 'jam' | 'lab' | 'learn'; 
             Sound Lab
           </a>
           <a
-            href="/learn"
+            href={`${BASE}/learn`}
             className={learnMode ? 'active' : ''}
             onClick={event => {
               event.preventDefault()
@@ -1278,18 +1279,20 @@ function Shortcuts({ onClose }: { onClose: () => void }) {
 }
 
 export default function App() {
-  const [path, setPath] = useState(window.location.pathname)
+  // paths inside the app are root-relative ('/jam'); the browser sees them under BASE
+  const inApp = (pathname: string) => pathname.replace(/\/$/, '').replace(BASE, '') || '/'
+  const [path, setPath] = useState(() => inApp(window.location.pathname))
   useEffect(() => {
     const popstate = () => {
       stop()
-      setPath(window.location.pathname)
+      setPath(inApp(window.location.pathname))
     }
     window.addEventListener('popstate', popstate)
     return () => window.removeEventListener('popstate', popstate)
   }, [])
   const navigate = (next: string) => {
     stop()
-    window.history.pushState({}, '', next)
+    window.history.pushState({}, '', next === '/' ? `${BASE}/` : BASE + next)
     setPath(next)
     window.scrollTo(0, 0)
   }

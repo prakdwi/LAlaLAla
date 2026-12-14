@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/music",
+      "destination": "/music/index.html"
+    },
+    {
+      "source": "/music/(.*)",
+      "destination": "/music/index.html"
+    },
+    {
       "source": "/roadies",
       "destination": "/roadies/index.html"
     },
@@ -9,8 +17,8 @@
       "destination": "/movie/index.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/poetry",
+      "destination": "/poetry/index.html"
     }
   ]
 }

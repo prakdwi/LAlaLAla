@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('lalala-test-first-run')) localStorage.setItem('lalala-welcome', 'done')
   })
-  await page.goto('/')
+  await page.goto('/music/')
   await expect(page.getByRole('button', { name: 'Play pattern', exact: true })).toBeEnabled()
 })
 
@@ -42,7 +42,7 @@ test('real audio playback, visual clock, undo and redo', async ({ page }) => {
 test('uploaded file is sliced, playable and restored from IndexedDB', async ({ page }) => {
   await openScreen(page, 'Sound')
   await page.evaluate(async () => {
-    const { encodeWav } = await import('/src/audio/wav.ts')
+    const { encodeWav } = await import('/music/src/audio/wav.ts')
     const sampleRate = 44100
     const data = new Float32Array(sampleRate)
     for (const start of [0, 0.25, 0.6]) {
@@ -200,8 +200,8 @@ test('bus send, sidechain compressor, automation clip and project library', asyn
 
 test('offline filter attenuation, delay tail, voice polyphony and WAV samples', async ({ page }) => {
   const result = await page.evaluate(async () => {
-    const { AudioGraph } = await import('/src/audio/engine.ts')
-    const { makeProject } = await import('/src/state/defaults.ts')
+    const { AudioGraph } = await import('/music/src/audio/engine.ts')
+    const { makeProject } = await import('/music/src/state/defaults.ts')
     const render = async (type: 'dry' | 'filter' | 'delay') => {
       const context = new OfflineAudioContext(2, 44100, 44100)
       const buffer = context.createBuffer(1, 4410, 44100)
@@ -259,8 +259,8 @@ test('offline filter attenuation, delay tail, voice polyphony and WAV samples', 
 
 test('trim, pitch, loop gating and future-scheduled choke groups', async ({ page }) => {
   const result = await page.evaluate(async () => {
-    const { AudioGraph } = await import('/src/audio/engine.ts')
-    const { makeProject } = await import('/src/state/defaults.ts')
+    const { AudioGraph } = await import('/music/src/audio/engine.ts')
+    const { makeProject } = await import('/music/src/state/defaults.ts')
     const context = new OfflineAudioContext(2, 44100, 44100)
     const buffer = context.createBuffer(1, 44100, 44100)
     buffer.getChannelData(0).fill(0.1)
@@ -723,7 +723,7 @@ test('packs install kits and patches into the library, a file lands on one pad o
   await openScreen(page, 'Sound')
   await page.getByRole('button', { name: 'Pad 2', exact: true }).click()
   await page.evaluate(async () => {
-    const { encodeWav } = await import('/src/audio/wav.ts')
+    const { encodeWav } = await import('/music/src/audio/wav.ts')
     const sampleRate = 44100
     const data = new Float32Array(sampleRate / 2)
     for (let index = 0; index < 4000; index++) data[index] = Math.sin(index * 0.3) * Math.exp(-index / 900) * 0.8
