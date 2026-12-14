@@ -5,6 +5,10 @@
       "destination": "/roadies/index.html"
     },
     {
+      "source": "/movie",
+      "destination": "/movie/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

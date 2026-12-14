@@ -121,6 +121,10 @@ One `scheduleStep` function drives both live playback and offline rendering so e
 
 One scorer account can change it. **Sign in to score** on the page asks for the username and password held in the `ROADIES_USER` and `ROADIES_PASSWORD` environment variables (set with `vercel env add`); the sign-in lasts a year on that device, and changing the password signs every device out. Anyone else sees a read-only board. Writes carry the revision they were based on, so two scorers editing at once get a reload instead of a lost change. `public/roadies/state.json` (refreshed with `npm run roadies` from an Export) is only the fallback shown while the server is empty or unreachable.
 
+## /movie
+
+`public/movie/` is Subtitled: drop or paste a photo, type a line (and an optional reply), choose a genre mood (a colour grade: noir, crime, romance, western, sci-fi, horror, Bollywood, arthouse) and a subtitle style (cinema, DVD yellow, arthouse serif, VHS with timecode, closed caption, fansub), then download the PNG. Letterbox bars, film grain and a corner credit are optional. Everything is drawn on a canvas in the browser; nothing is uploaded.
+
 ## Tests
 
 ```sh
